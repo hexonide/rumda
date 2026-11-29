@@ -45,10 +45,6 @@ CYAN='\033[0;36m'
 MAGENTA='\033[0;35m'
 NC='\033[0m'
 
-# ============================================
-# DELETE RUMDA LIGHT
-# ============================================
-
 echo -e "${MAGENTA}"
 echo "============================================"
 echo "       RUMDA PISTACHIO INSTALLER"
@@ -60,12 +56,6 @@ echo "      じしf_,)ノ"
 echo "============================================"
 echo -e "${NC}"
 
-# Remove rumda-light directory (we're now independent)
-if [ -d "$HOME/.config/rumda" ]; then
-    echo -e "${YELLOW}Removing Rumda Light directory...${NC}"
-    rm -r "$HOME/.config/rumda"
-    echo -e "${GREEN}Rumda Light removed successfully!${NC}"
-fi
 
 echo ""
 echo -e "${YELLOW}Source directory: ${SOURCE_DIR}${NC}"

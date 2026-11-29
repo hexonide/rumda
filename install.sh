@@ -44,7 +44,6 @@ INSTALL_CHADRC=false
 
 
 
-THEME_CHOICE="light"  # Options: "light" or "pistachio" (pistachio no longer supported well)
 # ============================================
 # PATH CONFIG
 # ============================================
@@ -68,10 +67,6 @@ CYAN='\033[0;36m'
 MAGENTA='\033[0;35m'
 NC='\033[0m' 
 
-# ============================================
-# THEME SELECTION
-# ============================================
-
 echo -e "${BOLD_YELLOW}"
 echo "============================================"
 echo "          RUMDA DOTFILES INSTALLER"
@@ -87,37 +82,6 @@ if [ ! -d "$SOURCE_DIR" ]; then
     echo -e "${RED}Error: Source directory not found at ${SOURCE_DIR}${NC}"
     echo -e "${YELLOW}Please clone the repository to ~/.config/rumda first${NC}"
     exit 1
-fi
-
-
-# ============================================
-# PISTACHIO THEME
-# ============================================
-
-if [ "$THEME_CHOICE" = "pistachio" ]; then
-    echo -e "${MAGENTA}Installing Rumda Pistachio...${NC}"
-    
-    if [ ! -d "$SOURCE_DIR/rumda-pistachio" ]; then
-        echo -e "${RED}Error: Pistachio theme not found at ${SOURCE_DIR}/rumda-pistachio${NC}"
-        exit 1
-    fi
-    
-    echo -e "${YELLOW}Copying Rumda Pistachio to ~/.config/rumda-pistachio...${NC}"
-    
-    if [ -d "$HOME/.config/rumda-pistachio" ]; then
-        echo -e "${YELLOW}Removing existing rumda-pistachio directory...${NC}"
-        rm -rf "$HOME/.config/rumda-pistachio"
-    fi
-    
-    cp -r "$SOURCE_DIR/rumda-pistachio" "$HOME/.config/rumda-pistachio"
-    
-    chmod +x "$HOME/.config/rumda-pistachio/install.sh"
-    
-    echo -e "${MAGENTA}Launching Pistachio installer...${NC}"
-    cd "$HOME/.config/rumda-pistachio"
-    exec ./install.sh
-    echo -e "${GREEN}Pistachio installer launched independently!${NC}"
-    exit 0
 fi
 
 # ============================================
@@ -164,10 +128,6 @@ if [[ ! $REPLY =~ ^[Yy]$ ]]; then
     echo -e "${RED}Installation cancelled.${NC}"
     exit 0
 fi
-
-
-
-
 
 
 
