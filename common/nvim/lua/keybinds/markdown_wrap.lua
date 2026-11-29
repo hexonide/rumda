@@ -115,7 +115,7 @@ local function center_titles(first, last, width)
   end
 end
 
-local tw_range = { 70, 90 }
+local tw_range = { 70, 85 }
 
 local function reflow_ranges(buf, ranges, offset, width)
   local total, count = 0, 0

@@ -32,6 +32,31 @@ vim.keymap.set("v", "<Leader>wS", function()
   end
 end, { desc = "Remove strikethrough from selected lines" })
 
+-- strikethrough on block
+vim.keymap.set("x", "<Leader>ws", function()
+  local mode = vim.fn.mode()
+  if mode == "v" then
+    vim.cmd('normal! c~~\18"~~\27')
+    return
+  end
+  local first = vim.fn.line "v"
+  local last = vim.fn.line "."
+  if first > last then
+    first, last = last, first
+  end
+  vim.cmd "normal! \27"
+  for lnum = first, last do
+    local line = vim.fn.getline(lnum)
+    local prefix, text = line:match "^(%s*[%*%-%+]%s+)(.-)%s*$"
+    if not prefix then
+      prefix, text = line:match "^(%s*%d+[.)]%s+)(.-)%s*$"
+    end
+    if prefix and text ~= "" and not text:match "^~~.*~~$" then
+      vim.fn.setline(lnum, prefix .. "~~" .. text .. "~~")
+    end
+  end
+end, { desc = "Strikethrough selection, or list items in line mode & block mode" })
+
 -- count strikethrough
 local function strike_count(first, last)
   local struck, total = 0, 0

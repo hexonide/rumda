@@ -311,3 +311,109 @@ vim.api.nvim_create_user_command("LeafDiff", function(opts)
   vim.fn.matchadd("LeafDiffMod", [[^.\{-}col \d\+|\s*\zsMOD\ze\s]])
   vim.fn.matchadd("LeafDiffDel", [[^.\{-}col \d\+|\s*\zsDEL\ze\s]])
 end, { nargs = "?", desc = "Compare leaf list items against a git revision" })
+
+
+
+
+local function qf_notify(id)
+  local info = vim.fn.getqflist({ id = id, title = 1, items = 1 })
+  local mods, dels, news = 0, 0, 0
+
+  for _, item in ipairs(info.items) do
+    if item.text:match("^MOD") then
+      mods = mods + 1
+    elseif item.text:match("^DEL") then
+      dels = dels + 1
+    elseif item.text:match("^NEW") then
+      news = news + 1
+    end
+  end
+
+  local rev = info.title:match("^LeafDiff vs (.*)$") or "?"
+  vim.notify(("[%d -> %d] %d MOD, %d DEL, %d NEW (vs %s)"):format(mods + dels, mods + news, mods, dels, news, rev))
+end
+
+
+
+
+local removed_stack = {}
+
+local function qf_remove(first, last)
+  local info = vim.fn.getqflist({ id = 0, title = 1, items = 1 })
+  if not info.title:match "^LeafDiff" then
+    return
+  end
+  local keep, dropped = {}, {}
+  for i, item in ipairs(info.items) do
+    if i >= first and i <= last then
+      dropped[#dropped + 1] = { index = i, item = item }
+    else
+      keep[#keep + 1] = item
+    end
+  end
+  if #dropped == 0 then
+    return
+  end
+  removed_stack[info.id] = removed_stack[info.id] or {}
+  table.insert(removed_stack[info.id], dropped)
+  vim.fn.setqflist({}, "r", { id = info.id, items = keep })
+  qf_notify(info.id)
+  if #keep == 0 then
+    vim.cmd "cclose"
+    vim.notify "LeafDiff: all items handled"
+    return
+  end
+  vim.api.nvim_win_set_cursor(0, { math.min(first, #keep), 0 })
+  -- vim.notify(("LeafDiff: %d left"):format(#keep))
+end
+
+local function qf_restore()
+  local info = vim.fn.getqflist({ id = 0, title = 1, items = 1 })
+  local stack = removed_stack[info.id]
+  if not info.title:match "^LeafDiff" or not stack or #stack == 0 then
+    return
+  end
+  local dropped = table.remove(stack)
+  local items = info.items
+  for _, d in ipairs(dropped) do
+    table.insert(items, math.min(d.index, #items + 1), d.item)
+  end
+  vim.fn.setqflist({}, "r", { id = info.id, items = items })
+  qf_notify(info.id)
+  vim.api.nvim_win_set_cursor(0, { math.min(dropped[1].index, #items), 0 })
+  -- vim.notify(("LeafDiff: %d left"):format(#items))
+end
+
+vim.api.nvim_create_autocmd("FileType", {
+  pattern = "qf",
+  callback = function(args)
+    local function is_leafdiff()
+      return vim.fn.getqflist({ id = 0, title = 1 }).title:match "^LeafDiff" ~= nil
+    end
+    vim.keymap.set("n", "dd", function()
+      if not is_leafdiff() then
+        return vim.cmd "normal! dd"
+      end
+      local row = vim.api.nvim_win_get_cursor(0)[1]
+      qf_remove(row, row)
+    end, { buffer = args.buf, desc = "Mark LeafDiff item as done" })
+    vim.keymap.set("x", "d", function()
+      if not is_leafdiff() then
+        return
+      end
+      local first = vim.fn.line "v"
+      local last = vim.fn.line "."
+      if first > last then
+        first, last = last, first
+      end
+      vim.cmd "normal! \27"
+      qf_remove(first, last)
+    end, { buffer = args.buf, desc = "Mark selected LeafDiff items as done" })
+    vim.keymap.set("n", "u", function()
+      if not is_leafdiff() then
+        return vim.cmd "normal! u"
+      end
+      qf_restore()
+    end, { buffer = args.buf, desc = "Restore last removed LeafDiff item" })
+  end,
+})
