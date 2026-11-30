@@ -5,8 +5,6 @@ import QtQuick.Layouts
 import qs.light.config
 
 Scope {
-  readonly property color textDark: "#4E2E1F"
-
   NotificationServer {
     id: server
     actionsSupported: true
@@ -128,7 +126,7 @@ Scope {
             height: innerCol.implicitHeight + Config.notifPadding * 2
               + Config.notifBarTopMargin + Config.notifBarHeight
             color: Colors.dashBGColor
-            border.color: slot.critical ? Colors.errorColor : Colors.shadowColor
+            border.color: slot.critical ? Colors.notifBorderCritical : Colors.notifBorderNormal
             border.width: Config.notifBorderWidth
             radius: Config.notifRadius
 
@@ -205,7 +203,7 @@ Scope {
                     Layout.fillWidth: true
                     text: slot.rich(slot.modelData.summary)
 										textFormat: Text.RichText
-                    color: textDark
+                    color: Colors.notifText1
                     font.family: Config.notifFont
                     font.pixelSize: 16
                     font.bold: true
@@ -260,7 +258,7 @@ Scope {
                     horizontalAlignment: Text.AlignHCenter
                     elide: Text.ElideRight
                     text: parent.modelData.text
-                    color: textDark
+                    color: Colors.notifText1
                     font.family: Config.notifFont
                     font.pixelSize: 13
                   }
@@ -278,7 +276,8 @@ Scope {
               y: card.height - Config.notifPadding - Config.notifBarHeight
               width: (card.width - Config.notifPadding * 2) * slot.progress
               height: Config.notifBarHeight
-              color: slot.critical ? Colors.errorColor : Colors.accent2Color
+              color: slot.critical ? Colors.notifTimeBarCritical : Colors.notifTimeBarNormal
+
             }
           }
         }
