@@ -2,7 +2,7 @@ import Quickshell
 import Quickshell.Services.Notifications
 import QtQuick
 import QtQuick.Layouts
-import qs.light.config
+import qs.theme
 
 Scope {
   NotificationServer {

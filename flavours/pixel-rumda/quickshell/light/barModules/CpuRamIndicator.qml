@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
-import qs.light.config
+import qs.theme
 import qs.light.barModules
 
 Rectangle {

@@ -15,7 +15,7 @@ import Quickshell.Services.SystemTray
 import Quickshell.Services.Pipewire
 import Quickshell.Services.Mpris
 import qs.shared
-import qs.light.config
+import qs.theme
 import qs.light.bar
 import qs.light.widgets
 import qs.dark.bar

@@ -7,7 +7,7 @@ import Quickshell.Io
 import QtQuick
 import Quickshell.Bluetooth
 import QtQuick.Layouts
-import qs.light.config
+import qs.theme
 
 Item {
   property int rowSpacing: 10

@@ -6,7 +6,7 @@ import Quickshell.Widgets
 import Quickshell.Io
 import QtQuick
 import QtQuick.Layouts
-import qs.light.config
+import qs.theme
 import qs.light.widgets
 
 Rectangle {

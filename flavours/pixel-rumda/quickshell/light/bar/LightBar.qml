@@ -15,7 +15,8 @@ import Quickshell.Services.Pipewire
 import Quickshell.Services.Mpris
 import qs.light.barModules
 import qs.light.widgets
-import qs.light.config
+import qs.theme
+import qs.shared.widgets
 import qs.light.barSections
 
 Scope {

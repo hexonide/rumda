@@ -13,7 +13,7 @@ import Quickshell.Services.UPower
 import Quickshell.Services.SystemTray
 import Quickshell.Services.Pipewire
 import Quickshell.Services.Mpris
-import qs.dark.config
+import qs.theme
 import qs.dark.widgets
 
 Rectangle {

@@ -5,10 +5,14 @@ import Quickshell
 import qs.shared
 
 Singleton {
+  function pick(light, dark) {
+    return showLightBar ? light : dark;
+  }
+
   // User Configuration
   readonly property string username: Common.cUsername
   readonly property string configPath: Common.cConfigPath
-  readonly property string profilePath: Common.cProfilePathLight
+  readonly property string profilePath: pick(Common.cProfilePathLight, Common.cProfilePathDark)
   readonly property string gifPath: Common.cGifPath
   readonly property string fileManager: Common.cFileManager
   readonly property string browser: Common.cBrowser
@@ -20,13 +24,14 @@ Singleton {
   readonly property int barMarginBottom: 80
   readonly property int barMarginLeft: 18
   readonly property int barMarginRight: 1
-  readonly property int barWidth: 48
-  readonly property int barRadius: 0
-  readonly property int innerBModulesRadius: 2
+  readonly property int barWidth: pick(48, 50)
+  readonly property int barRadius: pick(0, 1)
+  readonly property int innerBModulesRadius: pick(2, 3)
   readonly property int barBorderWidth: 1
   readonly property int innerBMSoffsetX: 32
   readonly property int innerBMSoffsetY: 2
   readonly property int innerBMSRadius: 1
+  readonly property int hCenterOffsetInnerBM: 1
 
   readonly property int barsGrave: 1400    // where the bar goes in terms of y position when it's animated out on a themeswitch (it then gets killed)
   // increasing it will increase animation speed. also, it kinda depends on ur screenheight
@@ -38,11 +43,12 @@ Singleton {
   // Shadow Configuration
   readonly property bool enableBarShadow: true
   readonly property bool enableCatShadow: false
-  readonly property int shadowOffsetX: 4
+  readonly property int shadowOffsetX: pick(4, 3)
   readonly property int shadowOffsetY: 3
 
   // Dashboard Configuration ====================
-  readonly property int dashAnimDuration: 250
+  readonly property int dashAnimDuration: pick(250, 270)
+  readonly property bool pfpMipMap: true
   // dashboard size config
   readonly property double dashboardWidth: Common.cDashboardWidth
   readonly property double dashboardHeight: Common.cDashboardHeight
@@ -50,6 +56,13 @@ Singleton {
   readonly property double dashTopRowRatio: 0.63
   readonly property double dashProfileColRatio: 0.53
   readonly property double dashControlsColRatio: 0.47
+
+  // config this to align the dashboard to the right or left
+  readonly property bool dashboardOnRight: false
+  // and config this to adjust the margin if you want something else in-between
+  readonly property int dashMargin: 15
+  // config this to change its vertical position, default is 0 which puts it in the middle
+  readonly property int dashTopMargin: -204
 
   //  other custom properties
   readonly property int dashRadius: 2
@@ -60,6 +73,7 @@ Singleton {
   readonly property int commitSquareSize: 12
   readonly property bool dashContribToolTip: true
   readonly property bool dashInnerModuleShadowVisible: true
+  readonly property int outermostDSBorderWidth: 2
   readonly property int innerDSButtonSize: 40
   readonly property int innerDSoffsetX: 42
   readonly property int innerDSoffsetY: 2
@@ -117,17 +131,17 @@ Singleton {
 
   // Cat Configuration
   readonly property bool enableCat: Common.cEnableCat // note: I disabled le cat momentarily because it looks weird when I switch themes
-  readonly property string catIconPath: configPath + "/light/icons/catsit.svg"
-  readonly property int catMarginTop: barMarginTop - 57
-  readonly property int catMarginLeft: -15 - barWidth //note: this is hardcoded, bind it to the bar later
-  readonly property int catWidth: 50
+  readonly property string catIconPath: pick(configPath + "/light/icons/catsit.svg", configPath + "/dark/icons/catsit.svg")
+  readonly property int catMarginTop: pick(barMarginTop - 57, barMarginTop - 54)
+  readonly property int catMarginLeft: pick(-15 - barWidth, -14 - barWidth) //note: this is hardcoded, bind it to the bar later
+  readonly property int catWidth: pick(50, 40)
   readonly property int catHeight: 90
   //==============================================================
   // The current animation isn't great, I plan on improving
   // its smoothness soon. I shall keep it like this for now
   // as a placeholder
   //
-  property string catAnimationFolder: configPath + "/light/gato-jump"
+  property string catAnimationFolder: pick(configPath + "/light/gato-jump", configPath + "/dark/gato-jump")
   property int catAnimationFrames: 9
   property var catFrameConfigs: [
     {

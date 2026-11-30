@@ -15,7 +15,8 @@ import Quickshell.Services.Pipewire
 import Quickshell.Services.Mpris
 import qs.dark.barModules
 import qs.dark.widgets
-import qs.dark.config
+import qs.theme
+import qs.shared.widgets
 import qs.dark.barSections
 
 Scope {

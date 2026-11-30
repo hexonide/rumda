@@ -6,7 +6,7 @@ import Quickshell.Widgets
 import Quickshell.Io
 import QtQuick
 import QtQuick.Layouts
-import qs.dark.config
+import qs.theme
 
 Rectangle {
   id: contribGraphRect
