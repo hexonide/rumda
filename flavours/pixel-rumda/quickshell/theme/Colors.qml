@@ -12,7 +12,6 @@ Singleton {
   property color gradientAccent2Color: Config.pick("#a87358", "#d68e60")  //bottom/right of volume bar
   property color errorColor: "#9A4235"
   property color shadowColor: Config.pick("#9b7159", "#784D37")   // you can disable shadow from config
-  property color outermostDSShadow: "#603E2C"
   property color shadowColorBM: Config.pick("#d19f77", "#654331")
   property color shadowColorDS: Config.pick("#d19f77", "#1C1612")
   property color shadowColorCSquare: Config.pick("#a1694d", "#1C1612")

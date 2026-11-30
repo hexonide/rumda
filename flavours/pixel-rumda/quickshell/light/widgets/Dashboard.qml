@@ -101,7 +101,7 @@ Scope {
           anchors.fill: dashboardBGRect
           horizontalOffset: Config.dashShadowOffsetX
           verticalOffset: Config.dashShadowOffsetY
-          radius: 5
+          radius: Config.dashRadius
           samples: 29
           spread: 0.73
           transparentBorder: true
@@ -116,10 +116,10 @@ Scope {
           anchors.horizontalCenter: parent.horizontalCenter
           y: 0
           visible: false
-
+          border.width: Config.outermostDashBorderWidth
+          border.color: Colors.shadowColor
           color: Colors.dashBGColor
           radius: Config.dashRadius
-
           MouseArea {
             anchors.fill: parent
           }

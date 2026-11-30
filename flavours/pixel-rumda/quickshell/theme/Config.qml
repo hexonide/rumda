@@ -24,14 +24,14 @@ Singleton {
   readonly property int barMarginBottom: 80
   readonly property int barMarginLeft: 18
   readonly property int barMarginRight: 1
-  readonly property int barWidth: pick(48, 50)
-  readonly property int barRadius: pick(0, 1)
-  readonly property int innerBModulesRadius: pick(2, 3)
+  readonly property int barWidth: 48
+  readonly property int barRadius: 0
+  readonly property int innerBModulesRadius: 0
   readonly property int barBorderWidth: 1
   readonly property int innerBMSoffsetX: 32
   readonly property int innerBMSoffsetY: 2
-  readonly property int innerBMSRadius: 1
-  readonly property int hCenterOffsetInnerBM: 1
+  readonly property int innerBMSRadius: 0
+  readonly property int hCenterOffsetInnerBM: 0
 
   readonly property int barsGrave: 1400    // where the bar goes in terms of y position when it's animated out on a themeswitch (it then gets killed)
   // increasing it will increase animation speed. also, it kinda depends on ur screenheight
@@ -57,15 +57,8 @@ Singleton {
   readonly property double dashProfileColRatio: 0.53
   readonly property double dashControlsColRatio: 0.47
 
-  // config this to align the dashboard to the right or left
-  readonly property bool dashboardOnRight: false
-  // and config this to adjust the margin if you want something else in-between
-  readonly property int dashMargin: 15
-  // config this to change its vertical position, default is 0 which puts it in the middle
-  readonly property int dashTopMargin: -204
-
   //  other custom properties
-  readonly property int dashRadius: 2
+  readonly property int dashRadius: 0
   readonly property int dashBorderWidth: 3
   readonly property int dashInnerModuleBorderWidth: 0 // me when long names
   readonly property int dashInnerModuleRadius: 1
@@ -73,7 +66,7 @@ Singleton {
   readonly property int commitSquareSize: 12
   readonly property bool dashContribToolTip: true
   readonly property bool dashInnerModuleShadowVisible: true
-  readonly property int outermostDSBorderWidth: 2
+  readonly property int outermostDashBorderWidth: pick(1, 0)
   readonly property int innerDSButtonSize: 40
   readonly property int innerDSoffsetX: 42
   readonly property int innerDSoffsetY: 2
@@ -81,8 +74,8 @@ Singleton {
 
   // shadow config for the dashboard (outermost large shadow)
   readonly property bool enableDashShadow: true
-  readonly property int dashShadowOffsetX: 3
-  readonly property int dashShadowOffsetY: 3
+  readonly property int dashShadowOffsetX: 9
+  readonly property int dashShadowOffsetY: 8
 
   readonly property int contribMaxCols: 30
 

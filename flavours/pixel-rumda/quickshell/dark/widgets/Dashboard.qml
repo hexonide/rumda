@@ -97,27 +97,17 @@ Scope {
         anchors.fill: parent
         onClicked: dashboardScope.closeDashboard()
 
-        Rectangle {
-          id: shadowRect
-          anchors.top: dashboardBGRect.top
-          anchors.bottom: dashboardBGRect.bottom
-          anchors.left: dashboardBGRect.left
-          anchors.bottomMargin: -Config.dashShadowOffsetY
-          implicitWidth: dashboardBGRect.width + Config.dashShadowOffsetX
-          color: Colors.outermostDSShadow
+        // le new simple shadow
+        DropShadow {
+          anchors.fill: dashboardBGRect
+          horizontalOffset: Config.dashShadowOffsetX
+          verticalOffset: Config.dashShadowOffsetY
           radius: Config.dashRadius
-          Behavior on anchors.topMargin {
-            NumberAnimation {
-              duration: dashboardScope.closeDuration
-              easing.type: Easing.InOutCubic
-            }
-          }
-          Behavior on anchors.bottomMargin {
-            NumberAnimation {
-              duration: dashboardScope.closeDuration
-              easing.type: Easing.InOutCubic
-            }
-          }
+          samples: 29
+          spread: 0.73
+          transparentBorder: true
+          color: Config.enableDashShadow ? Colors.shadowColor : "transparent"
+          source: dashboardBGRect
         }
 
         Rectangle {
@@ -127,15 +117,13 @@ Scope {
           anchors.horizontalCenter: parent.horizontalCenter
           y: 0
           visible: false
-          border.width: Config.outermostDSBorderWidth
-          border.color: Colors.outermostDSShadow
+          border.width: Config.outermostDashBorderWidth
+          border.color: Colors.shadowColor
           color: Colors.dashBGColor
           radius: Config.dashRadius
-
           MouseArea {
             anchors.fill: parent
           }
-
           property bool animating: false
 
           Behavior on y {
