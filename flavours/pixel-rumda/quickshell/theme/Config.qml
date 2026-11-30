@@ -48,7 +48,7 @@ Singleton {
   readonly property int shadowOffsetY: 3
 
   // Dashboard Configuration ====================
-  readonly property int dashAnimDuration: pick(250, 270)
+  readonly property int dashAnimDuration: 250
   readonly property bool pfpMipMap: true
   // dashboard size config
   readonly property double dashboardWidth: Common.cDashboardWidth
