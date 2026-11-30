@@ -11,12 +11,13 @@ Singleton {
 
   // User Configuration
   readonly property string username: Common.cUsername
-  readonly property string configPath: Common.cConfigPath
+  readonly property string configPath: Common.cConfigPath 
   readonly property string profilePath: pick(Common.cProfilePathLight, Common.cProfilePathDark)
   readonly property string gifPath: Common.cGifPath
   readonly property string fileManager: Common.cFileManager
   readonly property string browser: Common.cBrowser
   readonly property string terminal: Common.cTerminal
+  readonly property string iconPath: Common.cConfigPath + pick("/light/icons", "/dark/icons")
 
   // Bar Configuration
   property bool showLightBar: Common.cShowLightBar
@@ -124,7 +125,7 @@ Singleton {
 
   // Cat Configuration
   readonly property bool enableCat: Common.cEnableCat // note: I disabled le cat momentarily because it looks weird when I switch themes
-  readonly property string catIconPath: pick(configPath + "/light/icons/catsit.svg", configPath + "/dark/icons/catsit.svg")
+  readonly property string catIconPath: pick(iconPath + "/catsit.svg", iconPath + "/catsit.svg")
   readonly property int catMarginTop: pick(barMarginTop - 57, barMarginTop - 54)
   readonly property int catMarginLeft: pick(-15 - barWidth, -14 - barWidth) //note: this is hardcoded, bind it to the bar later
   readonly property int catWidth: pick(50, 40)

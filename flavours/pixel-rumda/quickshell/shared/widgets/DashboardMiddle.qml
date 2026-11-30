@@ -7,7 +7,7 @@ import Quickshell.Io
 import QtQuick
 import QtQuick.Layouts
 import qs.theme
-import qs.light.widgets
+import qs.shared.widgets
 
 Rectangle {
   Rectangle {
@@ -127,7 +127,7 @@ Rectangle {
           anchors.leftMargin: 10
           width: 70
           height: 70
-          source: `file://${Config.configPath}/light/icons/hilal.svg`
+          source: `file://${Config.iconPath}/hilal.svg`
           fillMode: Image.PreserveAspectFit
           antialiasing: true
           mipmap: true

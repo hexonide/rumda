@@ -12,7 +12,6 @@ import Quickshell.Services.Pipewire
 import Quickshell.Services.Mpris
 import Qt5Compat.GraphicalEffects
 import qs.theme
-import qs.light.widgets
 
 Rectangle {
   id: profileAndPowerRect
@@ -102,12 +101,13 @@ Rectangle {
 
           Image {
             source: Config.profilePath
+            anchors.fill: parent
             sourceSize.width: pfpSize
             sourceSize.height: pfpSize
-            anchors.fill: parent
             fillMode: Image.PreserveAspectCrop
             antialiasing: true
             smooth: true
+            mipmap: Config.pfpMipMap
           }
         }
       }

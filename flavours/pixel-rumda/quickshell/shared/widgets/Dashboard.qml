@@ -14,7 +14,7 @@ import Quickshell.Services.SystemTray
 import Quickshell.Services.Pipewire
 import Quickshell.Services.Mpris
 import qs.theme
-import qs.light.widgets
+import qs.shared.widgets
 
 Scope {
   id: dashboardScope
@@ -168,10 +168,11 @@ Scope {
 
                 DashBrightnessControl {
                   Layout.fillHeight: true
-                  Layout.minimumWidth: 56
+                  Layout.minimumWidth: 58
                   Layout.maximumWidth: 80
                 }
               }
+
               ContribGraph {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
