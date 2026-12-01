@@ -16,16 +16,13 @@ import qs.theme
 Rectangle {
   Layout.fillHeight: true
   Layout.fillWidth: true
-  color: "transparent"
+  color: Colors.devCol1
 
   ColumnLayout {
+    id: innerLayout
+    anchors.verticalCenter: parent.verticalCenter
     anchors.horizontalCenter: parent.horizontalCenter
     anchors.horizontalCenterOffset: -Config.hCenterOffsetInnerBM
-    anchors.verticalCenter: parent.verticalCenter
-    Layout.fillHeight: true
-    Layout.fillWidth: true
-    spacing: 6
-    y: (bar.height - height) / 12
 
     Workspaces {}
   }

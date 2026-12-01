@@ -37,8 +37,8 @@ Rectangle {
   width: moduleSize
   radius: Config.innerBModulesRadius
   color: Colors.moduleBG
-  border.width: 1
-  border.color: Colors.borderColor
+  border.width: Config.innerBMBorderWidth
+  border.color: Colors.shadowColorBM
 
   Process {
     id: openDashboard

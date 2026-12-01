@@ -13,17 +13,18 @@ import Quickshell.Services.UPower
 import Quickshell.Services.SystemTray
 import Quickshell.Services.Pipewire
 import Quickshell.Services.Mpris
-import qs.dark.barModules
-import qs.dark.widgets
+import qs.light.barModules
+import qs.light.barSections
+import qs.shared.widgets.dashboard
+import qs.shared.widgets.notifications
 import qs.theme
-import qs.shared.widgets
-import qs.dark.barSections
 
 Scope {
   id: barScope
   property var shellRoot
   property int margint: Config.barMarginTop
   property int marginb: Config.barMarginBottom
+  property int moduleWrapperGap: 3
 
   Dashboard {}
   Notifications {}
@@ -43,11 +44,11 @@ Scope {
   signal barAnimate
   signal barSignalTheme
   function animationTrig() {
-    console.log("Bar animation triggered!");
     barRectangle.anchors.topMargin = Config.syncTbar;
     barRectangle.anchors.bottomMargin = Config.syncBbar;
     barSignalTheme();
   }
+
   PopoutVolume {}
   WlrLayershell {
     id: bar
@@ -57,8 +58,8 @@ Scope {
       left: true
     }
     layer: WlrLayer.Top
-    implicitWidth: Config.barWidth + Config.barBorderWidth + Config.shadowOffsetX + 4
-    color: "transparent"
+    implicitWidth: Config.barWidth + Config.barBorderWidth + Config.shadowOffsetX
+    color: Colors.devCol2
     margins {
       left: Config.barMarginLeft
       right: Config.barMarginRight
@@ -103,11 +104,10 @@ Scope {
       anchors.top: parent.top
       anchors.bottom: parent.bottom
       anchors.left: parent.left
-      // anchors.horizontalCenter: parent.horizontalCenter
       color: Colors.backgroundColor
       radius: Config.barRadius
       border.width: Config.barBorderWidth
-      border.color: Colors.borderColor
+      border.color: Colors.barBorderColor
       implicitWidth: Config.barWidth + Config.barBorderWidth
       anchors.topMargin: -Config.syncTbar
       anchors.bottomMargin: -Config.syncBbar
@@ -130,16 +130,10 @@ Scope {
       ColumnLayout {
         anchors {
           fill: parent
-          topMargin: -10
-          bottomMargin: 10
-          leftMargin: 3
-          rightMargin: 3
+          margins: barScope.moduleWrapperGap
         }
-        spacing: 4
-        TopSection {
-          Layout.alignment: Qt.AlignHCenter
-          Layout.leftMargin: -Config.hCenterOffsetInnerBM
-        }
+        spacing: barScope.moduleWrapperGap
+        TopSection {}
         CenterSection {}
         BottomSection {
           onBarAnimate: animationTrig()

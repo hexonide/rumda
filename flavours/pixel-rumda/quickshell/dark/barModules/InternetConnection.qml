@@ -15,6 +15,13 @@ import qs.theme
 // The cat above the power button frowns if you're disconnected, and smiles when you're connected. :)
 Rectangle {
   id: root
+  Layout.alignment: Qt.AlignHCenter
+  width: 30
+  height: 35
+  color: Colors.moduleBG
+  radius: Config.innerBModulesRadius
+  border.width: Config.innerBMBorderWidth
+  border.color: Colors.shadowColorBM
   Rectangle {
     id: shadowpowerRect
     anchors.top: root.top
@@ -40,13 +47,6 @@ Rectangle {
     id: warm
     command: ["bash", "-c", "(nohup " + Quickshell.env("HOME") + "/.config/rumda/scripts/warmtheme.sh > /dev/null 2>&1 &) &"]
   }
-  Layout.alignment: Qt.AlignHCenter
-  width: 30
-  height: 35
-  color: Colors.moduleBG
-  radius: Config.innerBModulesRadius
-  border.width: 1
-  border.color: Colors.shadowColorBM
   ColumnLayout {
     anchors.centerIn: parent
     spacing: 0

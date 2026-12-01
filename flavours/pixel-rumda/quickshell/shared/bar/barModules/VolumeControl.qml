@@ -32,8 +32,8 @@ Rectangle {
   radius: Config.innerBModulesRadius
   color: Colors.moduleBG
 
-  border.width: 1
-  border.color: Colors.borderColor
+  border.width: Config.innerBMBorderWidth
+  border.color: Colors.shadowColorBM
 
   readonly property PwNode sink: Pipewire.defaultAudioSink
 
@@ -121,7 +121,7 @@ Rectangle {
       width: 8
       height: 46
       color: Colors.indicatorBGColor
-      radius: 0
+      radius: 1
 
       Rectangle {
         anchors.bottom: parent.bottom
@@ -131,7 +131,7 @@ Rectangle {
           let len = muted ? 1 : parent.height * volume;
           return (len > 42) ? 42 : len;
         }
-        radius: 0
+        radius: 1
         gradient: Gradient {
           orientation: Gradient.Vertical
           GradientStop {

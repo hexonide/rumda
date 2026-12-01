@@ -33,7 +33,7 @@ Rectangle {
   color: Colors.moduleBG
   radius: Config.innerBModulesRadius
 
-  border.width: 1
+  border.width: Config.innerBMBorderWidth
   border.color: Colors.shadowColorBM
 
   property real temperature: 0

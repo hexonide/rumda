@@ -28,10 +28,8 @@ Rectangle {
   }
 
   Layout.alignment: Qt.AlignHCenter
-  // Layout.topMargin: 4
-  // Layout.bottomMargin: 2
   color: Colors.moduleBG
-  border.width: Config.moduleBorderWidth
+  border.width: Config.innerBMBorderWidth
   border.color: Colors.shadowColorBM
   width: 30
   height: 30
@@ -44,7 +42,7 @@ Rectangle {
 
   Process {
     id: darkGlobal
-    command: ["bash", "-c", "(nohup " + Quickshell.env("HOME") + "/.config/rumda/scripts/pixeltheme_nokill.sh light > /dev/null 2>&1 &) &"]
+    command: ["bash", "-c", "(nohup " + Quickshell.env("HOME") + "/.config/rumda/scripts/pixeltheme_nokill.sh" + Config.currTheme + "> /dev/null 2>&1 &) &"]
   }
 
   Image {

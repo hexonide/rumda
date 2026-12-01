@@ -17,8 +17,8 @@ Rectangle {
   Layout.preferredHeight: expanded ? 80 : 45
   width: 30
   radius: Config.innerBModulesRadius
-  border.width: 1
-  border.color: Colors.borderColor
+  border.width: Config.innerBMBorderWidth
+  border.color: Colors.shadowColorBM
   color: Colors.moduleBG
 
   Behavior on Layout.preferredHeight {
@@ -59,7 +59,6 @@ Rectangle {
     }
   }
 
-
   Process {
     id: notifProcess
     running: false
@@ -70,7 +69,6 @@ Rectangle {
     notifProcess.command = ["notify-send", "-i", Config.profilePath, Qt.formatDateTime(now, "dddd, d MMMM yyyy"), Qt.formatDateTime(now, "hh:mm AP")];
     notifProcess.running = true;
   }
-
 
   Loader {
     anchors.centerIn: parent

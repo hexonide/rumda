@@ -11,20 +11,18 @@ import Quickshell.Services.Pipewire
 import Quickshell.Services.Mpris
 import Qt5Compat.GraphicalEffects
 import qs.light.barModules
+import qs.theme
 
 Rectangle {
   Layout.fillHeight: true
   Layout.fillWidth: true
-  color: "transparent"
-  Layout.rightMargin: 1
+  color: Colors.devCol1
 
   ColumnLayout {
-    anchors.horizontalCenter: parent.horizontalCenter
+    id: innerLayout
     anchors.verticalCenter: parent.verticalCenter
-    Layout.fillHeight: true
-    Layout.fillWidth: true
-    spacing: 6
-    y: (bar.height - height) / 12
+    anchors.horizontalCenter: parent.horizontalCenter
+    anchors.horizontalCenterOffset: -Config.hCenterOffsetInnerBM
 
     Workspaces {}
   }

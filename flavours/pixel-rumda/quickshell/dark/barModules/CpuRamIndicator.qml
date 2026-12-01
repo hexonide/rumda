@@ -3,7 +3,6 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
 import qs.theme
-import qs.dark.barModules
 
 Rectangle {
   id: root
@@ -16,8 +15,8 @@ Rectangle {
   height: 60
   radius: Config.innerBModulesRadius
   color: Colors.moduleBG
-  border.width: 1
-  border.color: Colors.borderColor
+  border.width: Config.innerBMBorderWidth
+  border.color: Colors.shadowColorBM
 
   Rectangle {
     anchors.top: parent.top

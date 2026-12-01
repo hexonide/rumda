@@ -14,13 +14,6 @@ Scope {
   property bool shouldShowOsd: false
   property bool windowActive: false
 
-  readonly property int osdWidth: 200
-  readonly property int osdHeight: 36
-  readonly property int osdRadius: 0
-  readonly property int osdBorderWidth: 1
-  readonly property int osdBottomMargin: 80
-  readonly property int osdPad: 8
-
   readonly property real startScale: 0.7
   readonly property real overshoot: 0.0
   readonly property real wiggleScale: 1.0
@@ -77,12 +70,12 @@ Scope {
 
       property bool shown: false
 
-      readonly property int fullWidth: root.osdWidth + Config.popoutVolShadowOffsetX + root.osdPad * 2
-      readonly property int fullHeight: root.osdHeight + Config.popoutVolShadowOffsetY + root.osdPad * 2
+      readonly property int fullWidth: Config.osdWidth + Config.popoutVolShadowOffsetX + Config.osdPad * 2
+      readonly property int fullHeight: Config.osdHeight + Config.popoutVolShadowOffsetY + Config.osdPad * 2
 
       exclusionMode: ExclusionMode.Ignore
       anchors.bottom: true
-      margins.bottom: shown ? root.osdBottomMargin - root.osdPad : -fullHeight - 20
+      margins.bottom: shown ? Config.osdMargBottom - Config.osdPad : -fullHeight - 20
 
       Behavior on margins.bottom {
         PropertyAnimation {
@@ -124,21 +117,21 @@ Scope {
 
       Rectangle {
         id: osdContainer
-        x: root.osdPad
-        y: root.osdPad
-        width: root.osdWidth
-        height: root.osdHeight
-        radius: root.osdRadius
+        x: Config.osdPad
+        y: Config.osdPad
+        width: Config.osdWidth
+        height: Config.osdHeight
+        radius: Config.osdRadius
         color: Colors.backgroundColor
-        border.width: root.osdBorderWidth
-        border.color: Colors.borderColor
+        border.width: Config.osdBorderWidth
+        border.color: Colors.shadowColor
 
         Rectangle {
           x: Config.popoutVolShadowOffsetX
           y: Config.popoutVolShadowOffsetY
           width: parent.width
           height: parent.height
-          radius: root.osdRadius
+          radius: Config.osdRadius
           color: Colors.shadowColor
           z: -1
         }
@@ -200,7 +193,7 @@ Scope {
 
           IconImage {
             implicitSize: 20
-            source: `file://${Config.configPath}/dark/icons/${root.muted ? 'speaker-dark' : 'speaker'}.svg`
+            source: `file://${Config.iconPath}/${root.muted ? 'speaker-dark' : 'speaker'}.svg`
             opacity: root.muted ? 0.6 : 1.0
           }
 
@@ -209,11 +202,11 @@ Scope {
             color: Colors.indicatorBGColor
             Layout.fillWidth: true
             implicitHeight: 10
-            radius: root.osdRadius
+            radius: Config.osdRadius
 
             Rectangle {
               id: volumeBarFill
-              radius: root.osdRadius
+              radius: Config.osdRadius
               anchors {
                 left: parent.left
                 top: parent.top

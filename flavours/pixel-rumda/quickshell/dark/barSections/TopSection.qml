@@ -6,21 +6,22 @@ import qs.theme
 import qs.dark.barModules
 
 Rectangle {
+  Layout.alignment: Qt.AlignHCenter
   Layout.fillWidth: true
-  Layout.rightMargin: 1
-  Layout.preferredHeight: clockModule.implicitHeight + 12
-  color: "transparent"
+  Layout.preferredHeight: innerLayout.height + Config.innerBMgaps + Config.innerBMMargTop
+  color: Colors.devCol1
 
   Behavior on Layout.preferredHeight {
     NumberAnimation { duration: 1000; easing.type: Easing.InOutQuart }
   }
 
   ColumnLayout {
-    id: clockModule
+    id: innerLayout
     anchors.horizontalCenter: parent.horizontalCenter
+    anchors.horizontalCenterOffset: -Config.hCenterOffsetInnerBM
     anchors.top: parent.top
-    anchors.topMargin: 25
-    spacing: 9
+    anchors.topMargin: Config.innerBMMargTop
+    spacing: Config.innerBMgaps
 
     ClockModule {}
     VolumeControl {}

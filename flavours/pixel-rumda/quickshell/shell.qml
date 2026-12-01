@@ -17,7 +17,7 @@ import Quickshell.Services.Mpris
 import qs.shared
 import qs.theme
 import qs.light.bar
-import qs.light.widgets
+import qs.shared.widgets.zoom
 import qs.dark.bar
 
 ShellRoot {

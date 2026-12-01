@@ -32,7 +32,7 @@ Rectangle {
   radius: Config.innerBModulesRadius
   color: Colors.moduleBG
 
-  border.width: 1
+  border.width: Config.innerBMBorderWidth
   border.color: Colors.shadowColorBM
 
   readonly property PwNode sink: Pipewire.defaultAudioSink

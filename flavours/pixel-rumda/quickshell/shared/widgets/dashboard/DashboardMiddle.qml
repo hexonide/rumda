@@ -7,7 +7,7 @@ import Quickshell.Io
 import QtQuick
 import QtQuick.Layouts
 import qs.theme
-import qs.shared.widgets
+import qs.shared.widgets.dashboard
 
 Rectangle {
   Rectangle {

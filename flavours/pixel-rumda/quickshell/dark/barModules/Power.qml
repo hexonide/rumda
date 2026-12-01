@@ -37,13 +37,14 @@ Rectangle {
   width: moduleSize
   radius: Config.innerBModulesRadius
   color: Colors.moduleBG
-  border.width: 1
+  border.width: Config.innerBMBorderWidth
   border.color: Colors.shadowColorBM
 
   Process {
     id: openDashboard
     command: ["bash", "-c", "echo 'toggle' > /tmp/qs-dashboard.fifo",]
   }
+
   Image {
     id: icon
     anchors.centerIn: parent

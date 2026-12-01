@@ -14,7 +14,7 @@ import Quickshell.Services.SystemTray
 import Quickshell.Services.Pipewire
 import Quickshell.Services.Mpris
 import qs.theme
-import qs.shared.widgets
+import qs.shared.widgets.dashboard
 
 Rectangle {
   Rectangle {
