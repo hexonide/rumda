@@ -14,12 +14,6 @@ Scope {
   property bool shouldShowOsd: false
   property bool windowActive: false
 
-  readonly property int osdWidth: 200
-  readonly property int osdHeight: 36
-  readonly property int osdRadius: 0
-  readonly property int osdBorderWidth: 1
-  readonly property int osdPad: 8
-
   readonly property real startScale: 0.7
   readonly property real overshoot: 0.0
   readonly property real wiggleScale: 1.0
@@ -31,10 +25,10 @@ Scope {
 
   onShouldShowOsdChanged: {
     if (shouldShowOsd) {
-      unloadTimer.stop()
-      windowActive = true
+      unloadTimer.stop();
+      windowActive = true;
     } else {
-      unloadTimer.restart()
+      unloadTimer.restart();
     }
   }
 
@@ -46,13 +40,13 @@ Scope {
     target: Pipewire.defaultAudioSink?.audio
 
     function onVolumeChanged() {
-      root.shouldShowOsd = true
-      hideTimer.restart()
+      root.shouldShowOsd = true;
+      hideTimer.restart();
     }
 
     function onMutedChanged() {
-      root.shouldShowOsd = true
-      hideTimer.restart()
+      root.shouldShowOsd = true;
+      hideTimer.restart();
     }
   }
 
@@ -76,12 +70,12 @@ Scope {
 
       property bool shown: false
 
-      readonly property int fullWidth: root.osdWidth + Config.popoutVolShadowOffsetX + root.osdPad * 2
-      readonly property int fullHeight: root.osdHeight + Config.popoutVolShadowOffsetY + root.osdPad * 2
+      readonly property int fullWidth: Config.osdWidth + Config.popoutVolShadowOffsetX + Config.osdPad * 2
+      readonly property int fullHeight: Config.osdHeight + Config.popoutVolShadowOffsetY + Config.osdPad * 2
 
       exclusionMode: ExclusionMode.Ignore
       anchors.bottom: true
-      margins.bottom: shown ? screen.height / 12 - root.osdPad : -fullHeight - 20
+      margins.bottom: shown ? Config.osdMargBottom - Config.osdPad : -fullHeight - 20
 
       Behavior on margins.bottom {
         PropertyAnimation {
@@ -95,12 +89,14 @@ Scope {
       color: "transparent"
 
       Component.onCompleted: Qt.callLater(() => {
-        win.shown = Qt.binding(() => root.shouldShowOsd)
+        win.shown = Qt.binding(() => root.shouldShowOsd);
       })
 
       onShownChanged: {
-        if (shown) endWiggle.restart()
-        else endWiggle.stop()
+        if (shown)
+          endWiggle.restart();
+        else
+          endWiggle.stop();
       }
 
       MouseArea {
@@ -108,26 +104,26 @@ Scope {
 
         onClicked: {
           if (root.sink)
-            root.sink.audio.muted = !root.muted
+            root.sink.audio.muted = !root.muted;
         }
 
         onWheel: wheel => {
           if (root.sink && !root.muted) {
-            const delta = wheel.angleDelta.y > 0 ? 0.1 : -0.1
-            root.sink.audio.volume = Math.max(0, Math.min(1, root.volume + delta))
+            const delta = wheel.angleDelta.y > 0 ? 0.1 : -0.1;
+            root.sink.audio.volume = Math.max(0, Math.min(1, root.volume + delta));
           }
         }
       }
 
       Rectangle {
         id: osdContainer
-        x: root.osdPad
-        y: root.osdPad
-        width: root.osdWidth
-        height: root.osdHeight
-        radius: root.osdRadius
+        x: Config.osdPad
+        y: Config.osdPad
+        width: Config.osdWidth
+        height: Config.osdHeight
+        radius: Config.osdRadius
         color: Colors.backgroundColor
-        border.width: root.osdBorderWidth
+        border.width: Config.osdBorderWidth
         border.color: Colors.shadowColor
 
         Rectangle {
@@ -135,7 +131,7 @@ Scope {
           y: Config.popoutVolShadowOffsetY
           width: parent.width
           height: parent.height
-          radius: root.osdRadius
+          radius: Config.osdRadius
           color: Colors.shadowColor
           z: -1
         }
@@ -197,7 +193,7 @@ Scope {
 
           IconImage {
             implicitSize: 20
-            source: `file://${Config.configPath}/light/icons/${root.muted ? 'speaker-dark' : 'speaker'}.svg`
+            source: `file://${Config.iconPath}/${root.muted ? 'speaker-dark' : 'speaker'}.svg`
             opacity: root.muted ? 0.6 : 1.0
           }
 
@@ -206,11 +202,11 @@ Scope {
             color: Colors.indicatorBGColor
             Layout.fillWidth: true
             implicitHeight: 10
-            radius: root.osdRadius
+            radius: Config.osdRadius
 
             Rectangle {
               id: volumeBarFill
-              radius: 0
+              radius: Config.osdRadius
               anchors {
                 left: parent.left
                 top: parent.top
@@ -230,8 +226,8 @@ Scope {
               }
 
               width: {
-                const volumeWidth = root.muted ? 1 : volumeBarBg.width * root.volume
-                return Math.min(volumeWidth, volumeBarBg.width)
+                const volumeWidth = root.muted ? 1 : volumeBarBg.width * root.volume;
+                return Math.min(volumeWidth, volumeBarBg.width);
               }
 
               Behavior on width {

@@ -28,12 +28,12 @@ Rectangle {
   }
 
   Layout.alignment: Qt.AlignHCenter
-  // Layout.topMargin: 4
-  // Layout.bottomMargin: 2
   color: Colors.moduleBG
+  border.width: Config.innerBMBorderWidth
+  border.color: Colors.shadowColorBM
   width: 30
   height: 30
-  radius: Config.innerBModulesRadius
+  radius: Config.innerModulesRadius
   readonly property string iconPath: Config.configPath + "/light/icons"
   readonly property int imageSourceSize: 30
   readonly property int maskWidth: 20
@@ -42,7 +42,7 @@ Rectangle {
 
   Process {
     id: darkGlobal
-    command: ["bash", "-c", "(nohup " + Quickshell.env("HOME") + "/.config/rumda/scripts/pixeltheme_nokill.sh dark > /dev/null 2>&1 &) &"]
+    command: ["bash", "-c", "(nohup " + Quickshell.env("HOME") + "/.config/rumda/scripts/pixeltheme_nokill.sh" + Config.currTheme + "> /dev/null 2>&1 &) &"]
   }
 
   Image {

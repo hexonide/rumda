@@ -10,18 +10,18 @@ import Quickshell.Services.SystemTray
 import Quickshell.Services.Pipewire
 import Quickshell.Services.Mpris
 import Qt5Compat.GraphicalEffects
-import qs.light.barModules
+import qs.shared.bar.barModules
+import qs.theme
 
 Rectangle {
   id: root
+  Layout.fillWidth: true
+  Layout.preferredHeight: innerLayout.height + Config.innerBMgaps + Config.innerBMMargBottom
+  color: Colors.devCol1
   signal barAnimate
   function themeClicked() {
     barAnimate();
   }
-  Layout.fillWidth: true
-  Layout.rightMargin: 1
-  Layout.preferredHeight: childrenRect.height + 8
-  color: "transparent"
 
   property string currentTime: Qt.formatDateTime(new Date(), "hh:mm")
   property string currentHours: Qt.formatDateTime(new Date(), "hh")
@@ -56,10 +56,12 @@ Rectangle {
   }
 
   ColumnLayout {
+    id: innerLayout
     anchors.horizontalCenter: parent.horizontalCenter
+    anchors.horizontalCenterOffset: -Config.hCenterOffsetInnerBM
     anchors.bottom: parent.bottom
-    anchors.bottomMargin: 2
-    spacing: 9
+    anchors.bottomMargin: Config.innerBMMargBottom
+    spacing: Config.innerBMgaps
 
     ThemeSwitch {
       onThemeChanged: themeClicked()

@@ -10,22 +10,19 @@ import Quickshell.Services.SystemTray
 import Quickshell.Services.Pipewire
 import Quickshell.Services.Mpris
 import Qt5Compat.GraphicalEffects
-import qs.dark.barModules
+import qs.shared.bar.barModules
 import qs.theme
 
 Rectangle {
   Layout.fillHeight: true
   Layout.fillWidth: true
-  color: "transparent"
+  color: Colors.devCol1
 
   ColumnLayout {
+    id: innerLayout
+    anchors.verticalCenter: parent.verticalCenter
     anchors.horizontalCenter: parent.horizontalCenter
     anchors.horizontalCenterOffset: -Config.hCenterOffsetInnerBM
-    anchors.verticalCenter: parent.verticalCenter
-    Layout.fillHeight: true
-    Layout.fillWidth: true
-    spacing: 6
-    y: (bar.height - height) / 12
 
     Workspaces {}
   }

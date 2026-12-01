@@ -11,13 +11,14 @@ Singleton {
 
   // User Configuration
   readonly property string username: Common.cUsername
-  readonly property string configPath: Common.cConfigPath 
+  readonly property string configPath: Common.cConfigPath
   readonly property string profilePath: pick(Common.cProfilePathLight, Common.cProfilePathDark)
   readonly property string gifPath: Common.cGifPath
   readonly property string fileManager: Common.cFileManager
   readonly property string browser: Common.cBrowser
   readonly property string terminal: Common.cTerminal
   readonly property string iconPath: Common.cConfigPath + pick("/light/icons", "/dark/icons")
+  readonly property string currTheme: pick("light", "dark")
 
   // Bar Configuration
   property bool showLightBar: Common.cShowLightBar
@@ -32,7 +33,25 @@ Singleton {
   readonly property int innerBMSoffsetX: 32
   readonly property int innerBMSoffsetY: 2
   readonly property int innerBMSRadius: 0
-  readonly property int hCenterOffsetInnerBM: 0
+  readonly property int innerBMBorderWidth: pick(0, 1)
+  readonly property int hCenterOffsetInnerBM: 1
+  readonly property int innerBMgaps: 9
+  readonly property int innerBMMargBottom: 10
+  readonly property int innerBMMargTop: 10
+
+  readonly property int osdWidth: 200
+  readonly property int osdHeight: 36
+  readonly property int osdRadius: 0
+  readonly property int osdBorderWidth: 0
+  readonly property int osdMargBottom: 80
+  readonly property int osdPad: 8
+
+  // readonly property int wkSpaceSpacing: 3
+  // readonly property int wspaceModuleInnerSpacing: -3
+  // readonly property int workspaceWidth: 12
+  // readonly property int workspaceActiveHeight: 34
+  // readonly property int workspaceInactiveHeight: 19
+  // readonly property int workspaceShapeWidth: 8
 
   readonly property int barsGrave: 1400    // where the bar goes in terms of y position when it's animated out on a themeswitch (it then gets killed)
   // increasing it will increase animation speed. also, it kinda depends on ur screenheight
@@ -124,10 +143,13 @@ Singleton {
   // ============================================
 
   // Cat Configuration
-  readonly property bool enableCat: Common.cEnableCat // note: I disabled le cat momentarily because it looks weird when I switch themes
+  readonly property bool enableCat:
+    Common.cEnableCat // note: I disabled le cat momentarily because it looks weird when I switch themes
   readonly property string catIconPath: pick(iconPath + "/catsit.svg", iconPath + "/catsit.svg")
   readonly property int catMarginTop: pick(barMarginTop - 57, barMarginTop - 54)
-  readonly property int catMarginLeft: pick(-15 - barWidth, -14 - barWidth) //note: this is hardcoded, bind it to the bar later
+  readonly property int catMarginLeft: pick(-15 - barWidth, -14
+                                            - barWidth) //note: this is hardcoded, bind it to the bar later
+
   readonly property int catWidth: pick(50, 40)
   readonly property int catHeight: 90
   //==============================================================

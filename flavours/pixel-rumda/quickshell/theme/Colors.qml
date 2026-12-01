@@ -6,6 +6,7 @@ Singleton {
   property color backgroundColor: Config.pick("#f0c997", "#1c1612")  //bar color
   property color indicatorBGColor: Config.pick("#dba380", "#f0bb90")
   property color borderColor: Config.pick("#f2bc88", "#784D37") // "#603E2C" // "#3A2D22"
+  property color barBorderColor: Config.pick("#9b7159", "#784D37")
   property color moduleBG: Config.pick("#f0bb90", "#3d2e21")
   property color accentColor: Config.pick("#a1694d", "#c47c4f")
   property color accent2Color: "#c47c4f"
@@ -37,6 +38,8 @@ Singleton {
   property color notifTimeBarCritical: "#9A4235"
   property color notifTimeBarNormal: "#c47c4f"
 
-
   property color zoomTint: "#000000"
+  property bool devMode: false
+  property color devCol1: !devMode ? "transparent" : Config.pick("#889b7159" , "#77DEDF00")
+  property color devCol2: !devMode ? "transparent" : "#88FF3030"
 }

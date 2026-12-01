@@ -16,14 +16,15 @@ import Quickshell.Services.Pipewire
 import Quickshell.Services.Mpris
 import qs.shared
 import qs.theme
-import qs.light.bar
-import qs.light.widgets
-import qs.dark.bar
+import qs.shared.widgets.zoom
+import qs.shared.bar
 
 ShellRoot {
   id: root
   signal themeChangedAnimateCat
   signal barLoaded
+
+  Component.onCompleted: barLoaded()
 
   //==============================================================
   // The current animation isn't great, I plan on improving
@@ -37,35 +38,26 @@ ShellRoot {
     id: zoom
   }
 
-  Loader {
-    id: barLoader
-    readonly property Component lightBar: Qt.createComponent("light/bar/LightBar.qml")
-    readonly property Component darkBar: Qt.createComponent("dark/bar/DarkBar.qml")
-    sourceComponent: Config.showLightBar ? lightBar : darkBar
+  Bar {
+    id: bar
+    shellRoot: root
+  }
 
-    onLoaded: {
-      console.log("Bar created:", barLoader.item);
-      barLoader.item.shellRoot = root;
-      barLoaded();
+  Connections {
+    target: bar
+    function onBarSignalTheme() {
+      // Qt.callLater( root.themeChangedAnimateCat() () => {});
+      delayTimer.start();
     }
+  }
 
-    Connections {
-      target: barLoader.item
-      function onBarSignalTheme() {
-        Qt.callLater(
-        // root.themeChangedAnimateCat()
-        () => {});
-        delayTimer.start();
-      }
-    }
-
-    Timer {
-      id: delayTimer
-      interval: 950
-      repeat: false
-      onTriggered: Qt.callLater(() => {
-        Config.showLightBar = !Config.showLightBar;
-      })
-    }
+  Timer {
+    id: delayTimer
+    interval: 950
+    repeat: false
+    onTriggered: Qt.callLater(() => {
+      Config.showLightBar = !Config.showLightBar;
+      root.barLoaded();
+    })
   }
 }
