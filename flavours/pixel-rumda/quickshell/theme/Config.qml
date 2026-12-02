@@ -18,7 +18,8 @@ Singleton {
   readonly property string browser: Common.cBrowser
   readonly property string terminal: Common.cTerminal
   readonly property string iconPath: Common.cConfigPath + pick("/light/icons", "/dark/icons")
-  readonly property string currTheme: pick("light", "dark")
+  readonly property string currentTheme: pick("light", "dark")
+  readonly property string oppositeTheme: pick("dark", "light")
 
   // Bar Configuration
   property bool showLightBar: Common.cShowLightBar
@@ -42,7 +43,7 @@ Singleton {
   readonly property int osdWidth: 200
   readonly property int osdHeight: 36
   readonly property int osdRadius: 0
-  readonly property int osdBorderWidth: 0
+  readonly property int osdBorderWidth: pick(1, 0)
   readonly property int osdMargBottom: 80
   readonly property int osdPad: 8
 

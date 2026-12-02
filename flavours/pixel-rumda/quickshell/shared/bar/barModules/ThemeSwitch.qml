@@ -42,7 +42,7 @@ Rectangle {
 
   Process {
     id: darkGlobal
-    command: ["bash", "-c", "(nohup " + Quickshell.env("HOME") + "/.config/rumda/scripts/pixeltheme_nokill.sh" + Config.currTheme + "> /dev/null 2>&1 &) &"]
+    command: ["bash", "-c", "(nohup " + Quickshell.env("HOME") + "/.config/rumda/scripts/pixeltheme_nokill.sh " + Config.oppositeTheme + "> /dev/null 2>&1 &) &"]
   }
 
   Image {
