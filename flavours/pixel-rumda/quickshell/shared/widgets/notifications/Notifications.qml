@@ -2,9 +2,19 @@ import Quickshell
 import Quickshell.Services.Notifications
 import QtQuick
 import QtQuick.Layouts
+import Quickshell.Io
 import qs.theme
 
 Scope {
+  id: root
+  property bool hidden: false
+
+  IpcHandler {
+    target: "notifications"
+    function toggle(): void {
+      root.hidden = !root.hidden
+    }
+  }
   NotificationServer {
     id: server
     actionsSupported: true
@@ -20,7 +30,7 @@ Scope {
     exclusionMode: ExclusionMode.Ignore
     implicitWidth: Config.notifWidth + Config.notifShadowOffsetX
     implicitHeight: Math.max(1, col.implicitHeight)
-    visible: server.trackedNotifications.values.length > 0
+    visible: !root.hidden && server.trackedNotifications.values.length > 0
     color: "transparent"
 
     ColumnLayout {
@@ -76,7 +86,7 @@ Scope {
             to: 0.0
             duration: slot.timeoutMs
             running: !slot.critical
-            paused: cardHover.hovered || slot.closing
+            paused: cardHover.hovered || slot.closing || root.hidden
             onFinished: slot.close(false)
           }
 
