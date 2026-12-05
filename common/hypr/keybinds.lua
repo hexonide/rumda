@@ -66,26 +66,10 @@ hl.bind(mainMod .. " + up", hl.dsp.window.resize(), { mouse = true })
 hl.bind("ALT + down", hl.dsp.window.drag(), { mouse = true })
 hl.bind("ALT + up", hl.dsp.window.resize(), { mouse = true })
 
-hl.bind(
-	"XF86AudioRaiseVolume",
-	hl.dsp.exec_cmd("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"),
-	{ locked = true, repeating = true }
-)
-hl.bind(
-	"XF86AudioLowerVolume",
-	hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"),
-	{ locked = true, repeating = true }
-)
-hl.bind(
-	"XF86AudioMute",
-	hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"),
-	{ locked = true, repeating = true }
-)
-hl.bind(
-	"XF86AudioMicMute",
-	hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"),
-	{ locked = true, repeating = true }
-)
+hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"), { locked = true, repeating = true })
+hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"), { locked = true, repeating = true })
+hl.bind("XF86AudioMute", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"), { locked = true, repeating = true })
+hl.bind("XF86AudioMicMute", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"), { locked = true, repeating = true })
 hl.bind("XF86MonBrightnessUp", hl.dsp.exec_cmd("brightnessctl s 10%+"), { locked = true, repeating = true })
 hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("brightnessctl s 10%-"), { locked = true, repeating = true })
 
@@ -97,8 +81,12 @@ hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("playerctl previous"), { locked = true 
 hl.bind("F9", hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
 hl.bind("F5", hl.dsp.exec_cmd("playerctl previous"), { locked = true })
 hl.bind("F6", hl.dsp.exec_cmd("playerctl next"), { locked = true })
+hl.bind("F7", hl.dsp.exec_cmd("playerctl position 10-"), { locked = true })
+hl.bind("F8", hl.dsp.exec_cmd("playerctl position 10+"), { locked = true })
 hl.bind("F4", hl.dsp.exec_cmd("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"), { locked = true, repeating = true })
 hl.bind("F3", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"), { locked = true, repeating = true })
+hl.bind("F10", hl.dsp.exec_cmd("playerctl position 0"), { locked = true })
+hl.bind("F11", hl.dsp.exec_cmd([["/home/$USER/.config/rumda/scripts/notif_toggle.sh"]]))
 
 hl.bind(mainMod .. " + TAB", hl.dsp.exec_cmd([[echo "toggle" > /tmp/qs-dashboard.fifo]]))
 hl.bind(mainMod .. " + Semicolon", hl.dsp.layout("splitratio -0.1"), { repeating = true })
