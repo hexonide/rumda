@@ -57,7 +57,7 @@ ShellRoot {
     repeat: false
     onTriggered: Qt.callLater(() => {
       Config.showLightBar = !Config.showLightBar;
-      root.barLoaded();
+      bar.enterFromBottom();
     })
   }
 }

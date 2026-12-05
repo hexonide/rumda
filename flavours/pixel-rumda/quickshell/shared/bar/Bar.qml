@@ -25,6 +25,7 @@ Scope {
   property int margint: Config.barMarginTop
   property int marginb: Config.barMarginBottom
   property int moduleWrapperGap: 3
+  property bool snapping: false
 
   Dashboard {}
   Notifications {}
@@ -34,6 +35,16 @@ Scope {
     barRectangle.anchors.topMargin = barScope.margint;
     barRectangle.anchors.bottomMargin = barScope.marginb;
   }
+
+  function enterFromBottom() {
+    snapping = true;
+    barRectangle.anchors.topMargin = -Config.syncTbar;
+    barRectangle.anchors.bottomMargin = -Config.syncBbar;
+    snapping = false;
+    // initialiseBar();
+    Qt.callLater(initialiseBar)
+  }
+
   Connections {
     target: shellRoot
     function onBarLoaded() {
@@ -113,16 +124,16 @@ Scope {
       anchors.bottomMargin: -Config.syncBbar
 
       Behavior on anchors.topMargin {
+        enabled: !barScope.snapping
         NumberAnimation {
           duration: 600
-          // easing.type: Easing.InOutBack
           easing.type: Easing.InOutCubic
         }
       }
       Behavior on anchors.bottomMargin {
+        enabled: !barScope.snapping
         NumberAnimation {
           duration: 600
-          // easing.type: Easing.InOutBack
           easing.type: Easing.InOutCubic
         }
       }
