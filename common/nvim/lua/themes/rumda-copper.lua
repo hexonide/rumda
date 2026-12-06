@@ -4,7 +4,7 @@ M.base_30 = {
   white         = "#45373C",
   darker_black  = "#F2CDAC",
   black         = "#e9bc88",
-  black2        = "#ecb78c",
+  black2        = "#e6b083",
   one_bg        = "#e4ae83",
   one_bg2       = "#dca679",
   one_bg3       = "#d19b6f",
@@ -32,7 +32,7 @@ M.base_30 = {
 M.base_16 = {
   base00 = "#f5c7a2",
   base01 = "#e8b184",
-  base02 = "#d9a070",
+  base02 = "#ECB78C",
   base03 = "#85563f",
   base04 = "#7d5240",
   base05 = "#5e3a2c",
@@ -40,7 +40,7 @@ M.base_16 = {
   base07 = "#2a1d16",
   base08 = "#943528",
   base09 = "#7a4a2c",
-  base0A = "#7a5010",
+  base0A = "#5E3A2C",
   base0B = "#365a1e",
   base0C = "#2f5e58",
   base0D = "#325666",
@@ -51,6 +51,7 @@ M.base_16 = {
 local heading_groups = {}
 for i = 1, 6 do
   heading_groups["RenderMarkdownH" .. i .. "Bg"] = { bg = M.base_30.black2, fg = M.base_16.base0D, bold = true }
+  heading_groups["CurSearch"] = { bg = M.base_30.grey_fg, fg = M.base_16.base05, bold = true}
 end
 
 heading_groups["RenderMarkdownCode"] = { bg = M.base_30.black2, bold = true }
