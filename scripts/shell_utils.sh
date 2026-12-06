@@ -47,6 +47,7 @@ alias bordersoff='hyprctl plugin unload /home/$USER/d-velopment/copy-dir/borders
 alias htbdl='~/d-velopment/scripts/htbdl.sh'
 alias qsutil='~/d-velopment/scripts/qs_tool.py'
 alias dsc-usage='python3 ~/d-velopment/scripts/dsc_usage.py --report'
+alias autocomm='~/d-velopment/scripts/autocommit.sh'
 alias reminders='python ~/.local/share/reminders/reminders.py'
 alias noc='~/d-velopment/copy-dir/noc/src/main'
 alias package-diff='~/d-velopment/scripts/pkgdiff.sh'

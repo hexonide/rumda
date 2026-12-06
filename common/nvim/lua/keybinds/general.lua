@@ -60,3 +60,7 @@ vim.keymap.set("n", "<Leader>tw", function()
     vim.fn.winrestview(view)
   end
 end, { desc = "Preview and trim trailing whitespace" })
+
+vim.api.nvim_create_user_command("Splitratio", function()
+  vim.cmd("vertical resize " .. math.floor(vim.o.columns * 136.0 / (136 + 89)))
+end, {})

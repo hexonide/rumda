@@ -89,6 +89,7 @@ end
 local ref_pattern = "[%w_%-]+::[%w_%-:]*[%w_%-]"
 
 local function parse_refs(line)
+  line = (line:gsub("%s+//.*$", ""))
   local refs = {}
   local body_start = line:match "^%s*[%*%-%+]%s+()" or line:match "^%s*%d+[.)]%s+()"
   if body_start and line:sub(body_start, body_start + 1) == "~~" then
@@ -403,7 +404,7 @@ end
 vim.api.nvim_set_hl(0, "UnresolvedRef", { undercurl = true, sp = "#a23a2b", fg = "#a23a2b" })
 local ref_ns = vim.api.nvim_create_namespace "unresolved_refs"
 
-local function check_refs(first, last)
+local function check_refs(first, last, with_fixes)
   local buf = vim.api.nvim_get_current_buf()
   vim.api.nvim_buf_clear_namespace(buf, ref_ns, 0, -1)
   local fenced = false
@@ -438,10 +439,10 @@ local function check_refs(first, last)
     })
   end
   print(("[%d/%d]"):format(found, total))
-  if #unresolved > 0 then
+  if with_fixes and #unresolved > 0 then
     vim.schedule(function()
       offer_fixes(buf, unresolved, function()
-        check_refs(first, last)
+        check_refs(first, last, true)
       end)
     end)
   end
@@ -460,6 +461,20 @@ vim.keymap.set("x", "<Leader>wcr", function()
   vim.cmd "normal! \27"
   check_refs(first, last)
 end, { desc = "Count resolvable list references in selection" })
+
+vim.keymap.set("n", "<Leader>wch", function()
+  check_refs(1, vim.api.nvim_buf_line_count(0), true)
+end, { desc = "Check references and suggest fixes in file" })
+
+vim.keymap.set("x", "<Leader>wch", function()
+  local first = vim.fn.line "v"
+  local last = vim.fn.line "."
+  if first > last then
+    first, last = last, first
+  end
+  vim.cmd "normal! \27"
+  check_refs(first, last, true)
+end, { desc = "Check references and suggest fixes in selection" })
 
 vim.api.nvim_create_autocmd("FileType", {
   pattern = "markdown",
