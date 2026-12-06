@@ -73,7 +73,7 @@ M.polish_hl = {
     St_lspWarning    = { fg = "#e9c193" },
   },
   tbline = {
-    TbFill           = { bg = "#f0d3b9" },
+    TbFill           = { bg = "#f5c7a2" },
     TbBufOff         = { fg = "#C09B72", bg = "#f5ccab" },
     TbBufOn          = { fg = "#5a3a25", bg = "#f5c7a2" },
     TbBufOnClose     = { fg = "#a23a2b", bg = "#f5c7a2" },

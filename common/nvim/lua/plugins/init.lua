@@ -68,11 +68,14 @@ return {
 
       local function refresh_presence()
         local nc = require "neocord"
-        local buf = vim.api.nvim_get_current_buf()
-        if pcall(nc.update_for_buffer, nc, buf, true) then
+        local path = vim.api.nvim_buf_get_name(0)
+        if path == "" then
+          pcall(nc.update, nc)
           return
         end
-        pcall(nc.update, nc, buf, true)
+        if not pcall(nc.update_for_buffer, nc, path, true) then
+          pcall(nc.update, nc)
+        end
       end
 
       local function apply_image(name, silent)
@@ -101,6 +104,8 @@ return {
         bingus = true,
         bird = true,
         scarf = true,
+        vimcdark = true,
+        vimfulldark = true,
       }
       local rotate_minutes = 5
       local timer
