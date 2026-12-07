@@ -296,7 +296,7 @@ fi
 
 
 /home/$USER/.config/rumda/scripts/installFonts.sh
-echo -e "${GREEN}> Successfully installed fonts to /usr/share/fonts"
+echo -e "${GREEN}> Successfully installed fonts"
 
 
 echo -e "${YELLOW}Creating tinkerer flag file...${NC}"
