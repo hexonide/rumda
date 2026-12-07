@@ -94,11 +94,11 @@ hl.bind("XF86AudioPause", hl.dsp.exec_cmd("playerctl play-pause"), { locked = tr
 hl.bind("XF86AudioPlay", hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
 hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("playerctl previous"), { locked = true })
 
-hl.bind("F9", hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
-hl.bind("F5", hl.dsp.exec_cmd("playerctl previous"), { locked = true })
-hl.bind("F6", hl.dsp.exec_cmd("playerctl next"), { locked = true })
-hl.bind("F4", hl.dsp.exec_cmd("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"), { locked = true, repeating = true })
-hl.bind("F3", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"), { locked = true, repeating = true })
+-- hl.bind("F9", hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
+-- hl.bind("F5", hl.dsp.exec_cmd("playerctl previous"), { locked = true })
+-- hl.bind("F6", hl.dsp.exec_cmd("playerctl next"), { locked = true })
+-- hl.bind("F4", hl.dsp.exec_cmd("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"), { locked = true, repeating = true })
+-- hl.bind("F3", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"), { locked = true, repeating = true })
 
 hl.bind(mainMod .. " + TAB", hl.dsp.exec_cmd([[echo "toggle" > /tmp/qs-dashboard.fifo]]))
 hl.bind(mainMod .. " + Semicolon", hl.dsp.layout("splitratio -0.1"), { repeating = true })
