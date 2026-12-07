@@ -5,11 +5,12 @@ local function define_leafdiff_hl()
     return require("base46").get_theme_tb "base_16"
   end)
   colors = ok and colors or {}
-  vim.api.nvim_set_hl(0, "LeafDiffMod",    { fg = colors.base0D or "#325666", bold = true })
-  vim.api.nvim_set_hl(0, "LeafDiffDel",    { fg = colors.base08 or "#943528", bold = true })
+  vim.api.nvim_set_hl(0, "LeafDiffMod", { fg = colors.base0D or "#325666", bold = true })
+  vim.api.nvim_set_hl(0, "LeafDiffDel", { fg = colors.base08 or "#943528", bold = true })
   vim.api.nvim_set_hl(0, "LeafDiffOldBit", { fg = colors.base08 or "#943528", bold = true })
-  vim.api.nvim_set_hl(0, "LeafDiffNew",    { fg = colors.base0B or "#365A1E", bold = true })
+  vim.api.nvim_set_hl(0, "LeafDiffNew", { fg = colors.base0B or "#365A1E", bold = true })
   vim.api.nvim_set_hl(0, "LeafDiffNewBit", { fg = colors.base0B or "#365A1E", bold = true })
+  vim.api.nvim_set_hl(0, "LeafDiffLink", { underline = true })
   -- vim.api.nvim_set_hl(0, "LeafDiffOldBit", { fg = colors.darker_black or "#E9C193", bg = colors.red or "#943528", bold = true })
   -- vim.api.nvim_set_hl(0, "LeafDiffNewBit", { fg = colors.darker_black or "#E9C193", bg = colors.green or "#365A1E", bold = true })
 end
@@ -310,6 +311,15 @@ local function paint(buf)
       if s then
         local old, new = body:sub(1, s - 1), body:sub(e + 1)
         local ta, tb = tokenize(old), tokenize(new)
+        if type(it.user_data) == "table" and it.user_data.path_len then
+          local trimmed = {}
+          for _, t in ipairs(ta) do
+            if t.e <= it.user_data.path_len then
+              trimmed[#trimmed + 1] = t
+            end
+          end
+          ta = trimmed
+        end
         local ca, cb = diff_tokens(ta, tb)
         for _, r in ipairs(changed_ranges(ta, ca, old)) do
           vim.api.nvim_buf_set_extmark(buf, diff_ns, i - 1, base + 5 + r[1] - 1, {
@@ -326,6 +336,31 @@ local function paint(buf)
           })
         end
       end
+    end
+  end
+  local win = vim.fn.bufwinid(buf)
+  if win ~= -1 then
+    vim.wo[win].conceallevel = 2
+    vim.wo[win].concealcursor = "nvic"
+  end
+  for i, line in ipairs(lines) do
+    local init = 1
+    while true do
+      local s, e = line:find("%[[^%]]*%]%([^)]*%)", init)
+      if not s then
+        break
+      end
+      local close = line:find("](", s, true)
+      vim.api.nvim_buf_set_extmark(buf, diff_ns, i - 1, s - 1, {
+        end_col = close,
+        hl_group = "LeafDiffLink",
+        priority = 250,
+      })
+      vim.api.nvim_buf_set_extmark(buf, diff_ns, i - 1, close, {
+        end_col = e,
+        conceal = "",
+      })
+      init = e + 1
     end
   end
 end
@@ -381,11 +416,21 @@ vim.api.nvim_create_user_command("LeafDiff", function(opts)
   end
   local items = {}
   for _, p in ipairs(mods) do
+    local new_side
+    if p.old.text == p.new.text then
+      new_side = path_of(p.new):gsub("::$", "")
+      if new_side == "" then
+        new_side = "(top level)"
+      end
+    else
+      new_side = path_of(p.new) .. p.new.text
+    end
     table.insert(items, {
       bufnr = buf,
       lnum = p.new.lnum,
       col = 1,
-      text = ("MOD  %s%s  ->  %s%s"):format(path_of(p.old), p.old.text, path_of(p.new), p.new.text),
+      text = ("MOD  %s%s  ->  %s"):format(path_of(p.old), p.old.text, new_side),
+      user_data = { path_len = p.old.text == p.new.text and #path_of(p.old) or nil },
     })
   end
   for _, e in ipairs(rest_b) do
@@ -426,34 +471,28 @@ vim.api.nvim_create_user_command("LeafDiff", function(opts)
   vim.fn.matchadd("LeafDiffDel", [[^.\{-}col \d\+|\s*\zsDEL\ze\s]])
 end, { nargs = "?", desc = "Compare leaf list items against a git revision" })
 
-
-
-
 local function qf_notify(id)
-  local info = vim.fn.getqflist({ id = id, title = 1, items = 1 })
+  local info = vim.fn.getqflist { id = id, title = 1, items = 1 }
   local mods, dels, news = 0, 0, 0
 
   for _, item in ipairs(info.items) do
-    if item.text:match("^MOD") then
+    if item.text:match "^MOD" then
       mods = mods + 1
-    elseif item.text:match("^DEL") then
+    elseif item.text:match "^DEL" then
       dels = dels + 1
-    elseif item.text:match("^NEW") then
+    elseif item.text:match "^NEW" then
       news = news + 1
     end
   end
 
-  local rev = info.title:match("^LeafDiff vs (.*)$") or "?"
+  local rev = info.title:match "^LeafDiff vs (.*)$" or "?"
   vim.notify(("[%d -> %d] %d MOD, %d DEL, %d NEW (vs %s)"):format(mods + dels, mods + news, mods, dels, news, rev))
 end
-
-
-
 
 local removed_stack = {}
 
 local function qf_remove(first, last)
-  local info = vim.fn.getqflist({ id = 0, title = 1, items = 1 })
+  local info = vim.fn.getqflist { id = 0, title = 1, items = 1 }
   if not info.title:match "^LeafDiff" then
     return
   end
@@ -485,7 +524,7 @@ local function qf_remove(first, last)
 end
 
 local function qf_restore()
-  local info = vim.fn.getqflist({ id = 0, title = 1, items = 1 })
+  local info = vim.fn.getqflist { id = 0, title = 1, items = 1 }
   local stack = removed_stack[info.id]
   if not info.title:match "^LeafDiff" or not stack or #stack == 0 then
     return
