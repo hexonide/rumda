@@ -1,4 +1,6 @@
 #!/bin/bash
+/$HOME/.config/rumda/scripts/bar_toggle.sh
+
 STATE_FILE="/tmp/hypr_gaps_lolz"
 if [ -f "$STATE_FILE" ]; then
     hyprctl keyword general:gaps_out "45,40,45,40" 2>/dev/null
@@ -13,3 +15,4 @@ else
     hyprctl eval 'hl.config({ general = { gaps_out = { top = 5, right = 5, bottom = 5, left = 13 }, gaps_in = 1 }, decoration = { shadow = { enabled = false } } })' >/dev/null 2>&1
     touch "$STATE_FILE"
 fi
+
