@@ -121,14 +121,7 @@ echo -e "${YELLOW}Source directory: ${SOURCE_DIR}${NC}"
 echo -e "${YELLOW}Destination directory: ${DEST_DIR}${NC}"
 echo ""
 
-if [ "$DISABLE_BACKUP" = false ]; then
 echo -e "${CYAN}This will install the selected configs and backup existing ones.${NC}"
-fi
-
-if [ "$DISABLE_BACKUP" = true ]; then
-echo -e "${RED}WARNING! you have disabled backup. This is not recommended.${NC}"
-fi
-
 read -p "Continue? (y/n) " -n 1 -r
 echo
 if [[ ! $REPLY =~ ^[Yy]$ ]]; then
@@ -150,11 +143,6 @@ install_config() {
         echo -e "${RED}> Failed: Source not found at ${source}${NC}"
         echo -e "${RED}Are you sure you cloned to the right location? ${NC}"
         return 1
-    fi
-
-    if [ "$(realpath -m "$source")" = "$(realpath -m "$dest")" ]; then
-        echo -e "${YELLOW}> Skipped ${name}: destination is the same as the source${NC}"
-        return 0
     fi
     
     local dest_parent=$(dirname "$dest")
@@ -210,7 +198,7 @@ if [ "$INSTALL_HYPRLAND" = true ]; then
 fi
 
 if [ "$INSTALL_QUICKSHELL" = true ]; then
-    install_config "$SOURCE_DIR/flavours/pixel-rumda/quickshell" "$DEST_DIR/quickshell" "Quickshell"
+    install_config "$SOURCE_DIR/common/quickshell" "$DEST_DIR/quickshell" "Quickshell"
 fi
 
 if [ "$INSTALL_KITTY" = true ]; then
@@ -296,7 +284,7 @@ fi
 
 
 /home/$USER/.config/rumda/scripts/installFonts.sh
-echo -e "${GREEN}> Successfully installed fonts"
+echo -e "${GREEN}> Successfully installed fonts to /usr/share/fonts"
 
 
 echo -e "${YELLOW}Creating tinkerer flag file...${NC}"
@@ -323,6 +311,7 @@ if [ "$INSTALL_HYPRLAND" = true ]; then
 fi
 
 if [ "$INSTALL_QUICKSHELL" = true ]; then
+    killall quickshell > /dev/null 2>&1
     ya pkg marcosvnmelo/kanagawa-dragon > /dev/null 2>&1
-    cd && ~/.config/rumda/scripts/pixeltheme.sh light > /dev/null 2>&1 & disown
+    cd && quickshell -p ~/.config/rumda/common/quickshell/shell.qml > /dev/null 2>&1 & disown
 fi
