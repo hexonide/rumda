@@ -48,6 +48,11 @@ vim.keymap.set("n", "[u", function()
   insert_underscore(-1)
 end, { desc = "Insert underscore N chars left" })
 
+vim.keymap.set("n", "<Leader>q", function()
+  pcall(vim.cmd, "cclose")
+  pcall(vim.cmd, "lclose")
+end, { desc = "Close quickfix and location list" })
+
 -- whitespace del
 vim.keymap.set("n", "<Leader>tw", function()
   local id = vim.fn.matchadd("Search", [[\s\+$]], 100)
@@ -60,3 +65,7 @@ vim.keymap.set("n", "<Leader>tw", function()
     vim.fn.winrestview(view)
   end
 end, { desc = "Preview and trim trailing whitespace" })
+
+vim.api.nvim_create_user_command("Splitratio", function()
+  vim.cmd("vertical resize " .. math.floor(vim.o.columns * 136.0 / (136 + 89)))
+end, {})

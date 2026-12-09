@@ -47,3 +47,13 @@ hl.window_rule({
 	match = { class = "^com\\.jaoushingan\\.WaydroidHelper\\.KeyMapper.*$" },
 	rounding = 0,
 })
+
+hl.on("window.title", function(w)
+    if not w then return end
+    if w.class ~= "org.mozilla.firefox" then return end
+    if w.title ~= "Extension: (Download Sorter) - Save as — Mozilla Firefox" then return end
+
+    hl.dispatch(hl.dsp.window.float({ action = "set", window = w }))
+    hl.dispatch(hl.dsp.window.resize({ x = 500, y = 500, window = w }))
+    hl.dispatch(hl.dsp.window.center({ window = w }))
+end)
