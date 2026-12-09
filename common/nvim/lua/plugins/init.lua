@@ -319,10 +319,22 @@ return {
         local map = vim.keymap.set
         -- map("n", "<Leader>wT", "<Cmd>MDToc<CR>", { buffer = bufnr, desc = "Show table of contents" })
         map("n", "<Leader>wt", function()
+          local src = vim.api.nvim_get_current_buf()
           vim.cmd "MDTocAll"
           local items = vim.fn.getloclist(0)
           local title = vim.fn.getloclist(0, { title = 0 }).title
           vim.cmd "lclose"
+          local fenced = false
+          for lnum, line in ipairs(vim.api.nvim_buf_get_lines(src, 0, -1, false)) do
+            if line:match "^%s*```" or line:match "^%s*~~~" then
+              fenced = not fenced
+            elseif not fenced and (line:match "^[%*%-%+]%s+%S" or line:match "^%d+[.)]%s+%S") then
+              items[#items + 1] = { bufnr = src, lnum = lnum, col = 1, text = line }
+            end
+          end
+          table.sort(items, function(a, b)
+            return a.lnum < b.lnum
+          end)
           vim.fn.setqflist({}, " ", { title = title, items = items })
           vim.cmd "copen"
         end, { buffer = bufnr, desc = "Show full table of contents in quickfix" })

@@ -576,3 +576,5 @@ vim.api.nvim_create_autocmd("FileType", {
     end, { buffer = args.buf, desc = "Restore last removed LeafDiff item" })
   end,
 })
+
+return { tokenize = tokenize, diff_tokens = diff_tokens, changed_ranges = changed_ranges }

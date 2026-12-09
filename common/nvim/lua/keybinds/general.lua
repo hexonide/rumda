@@ -48,6 +48,11 @@ vim.keymap.set("n", "[u", function()
   insert_underscore(-1)
 end, { desc = "Insert underscore N chars left" })
 
+vim.keymap.set("n", "<Leader>q", function()
+  pcall(vim.cmd, "cclose")
+  pcall(vim.cmd, "lclose")
+end, { desc = "Close quickfix and location list" })
+
 -- whitespace del
 vim.keymap.set("n", "<Leader>tw", function()
   local id = vim.fn.matchadd("Search", [[\s\+$]], 100)

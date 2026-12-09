@@ -349,6 +349,62 @@ local function suggest(ref, index)
   return limited
 end
 
+local fix_win
+local fix_ns = vim.api.nvim_create_namespace "ref_fixes"
+
+local function close_fixes()
+  if fix_win and vim.api.nvim_win_is_valid(fix_win) then
+    vim.api.nvim_win_close(fix_win, true)
+  end
+  fix_win = nil
+end
+
+local function pick_fix(choices, on_choice)
+  close_fixes()
+  local ld = require "keybinds.leafdiff"
+  local prev = vim.api.nvim_get_current_win()
+  local lines = {}
+  for i, c in ipairs(choices) do
+    lines[i] = ("L%d  %s  ->  %s  (%s)"):format(c.u.lnum, c.u.text, c.s.text, c.s.reason)
+  end
+  local fbuf = vim.api.nvim_create_buf(false, true)
+  vim.bo[fbuf].bufhidden = "wipe"
+  vim.api.nvim_buf_set_lines(fbuf, 0, -1, false, lines)
+  for i, c in ipairs(choices) do
+    local old, new = c.u.text, c.s.text
+    local head = #("L%d  "):format(c.u.lnum)
+    local new_off = head + #old + 6
+    local ta, tb = ld.tokenize(old), ld.tokenize(new)
+    local ca, cb = ld.diff_tokens(ta, tb)
+    for _, r in ipairs(ld.changed_ranges(ta, ca, old)) do
+      vim.api.nvim_buf_set_extmark(fbuf, fix_ns, i - 1, head + r[1] - 1, { end_col = head + r[2], hl_group = "LeafDiffOldBit" })
+    end
+    for _, r in ipairs(ld.changed_ranges(tb, cb, new)) do
+      vim.api.nvim_buf_set_extmark(fbuf, fix_ns, i - 1, new_off + r[1] - 1, { end_col = new_off + r[2], hl_group = "LeafDiffNewBit" })
+    end
+  end
+  vim.bo[fbuf].modifiable = false
+  vim.cmd("botright " .. math.min(#lines, 12) .. "split")
+  fix_win = vim.api.nvim_get_current_win()
+  vim.api.nvim_win_set_buf(fix_win, fbuf)
+  vim.wo[fix_win].cursorline = true
+  vim.wo[fix_win].number = false
+  vim.wo[fix_win].signcolumn = "no"
+  local function leave()
+    close_fixes()
+    if vim.api.nvim_win_is_valid(prev) then
+      vim.api.nvim_set_current_win(prev)
+    end
+  end
+  vim.keymap.set("n", "<CR>", function()
+    local row = vim.api.nvim_win_get_cursor(0)[1]
+    leave()
+    on_choice(choices[row])
+  end, { buffer = fbuf })
+  vim.keymap.set("n", "q", leave, { buffer = fbuf })
+  vim.keymap.set("n", "<Esc>", leave, { buffer = fbuf })
+end
+
 local function offer_fixes(buf, unresolved, rerun)
   local index = build_index()
   local choices = {}
@@ -360,12 +416,7 @@ local function offer_fixes(buf, unresolved, rerun)
   if #choices == 0 then
     return
   end
-  vim.ui.select(choices, {
-    prompt = "Fix unresolved references",
-    format_item = function(c)
-      return ("L%d  %s  ->  %s  (%s)"):format(c.u.lnum, c.u.text, c.s.text, c.s.reason)
-    end,
-  }, function(choice)
+  pick_fix(choices, function(choice)
     if not choice or not vim.api.nvim_buf_is_valid(buf) then
       return
     end
@@ -448,6 +499,82 @@ local function check_refs(first, last, with_fixes)
   end
 end
 
+local function define_used_hl()
+  local ok, colors = pcall(function()
+    return require("base46").get_theme_tb "base_30"
+  end)
+  colors = ok and colors or {}
+  vim.api.nvim_set_hl(0, "ReferencedItem", { undercurl = true, sp = colors.pink or "#AB4637" })
+end
+
+define_used_hl()
+vim.api.nvim_create_autocmd("ColorScheme", { callback = define_used_hl })
+
+local used_ns = vim.api.nvim_create_namespace "referenced_items"
+
+local function clear_used()
+  for _, b in ipairs(vim.api.nvim_list_bufs()) do
+    if vim.api.nvim_buf_is_loaded(b) then
+      vim.api.nvim_buf_clear_namespace(b, used_ns, 0, -1)
+    end
+  end
+end
+
+local function mark_used(first, last)
+  clear_used()
+  local buf = vim.api.nvim_get_current_buf()
+  local fenced = false
+  local refs, seen, items = 0, {}, 0
+  for lnum, line in ipairs(vim.api.nvim_buf_get_lines(buf, 0, last, false)) do
+    if line:match "^%s*```" or line:match "^%s*~~~" then
+      fenced = not fenced
+    elseif not fenced and lnum >= first then
+      for _, ref in ipairs(parse_refs(line)) do
+        refs = refs + 1
+        local tbuf, tlnum = resolve_ref(ref.segments, true, ref.candidates)
+        if tbuf then
+          local key = tbuf .. ":" .. tlnum
+          if not seen[key] then
+            seen[key] = true
+            items = items + 1
+            local target = vim.api.nvim_buf_get_lines(tbuf, tlnum - 1, tlnum, false)[1] or ""
+            local start = target:match "^%s*[%*%-%+]%s+()" or target:match "^%s*%d+[.)]%s+()" or 1
+            vim.api.nvim_buf_set_extmark(tbuf, used_ns, tlnum - 1, start - 1, {
+              end_col = #target,
+              hl_group = "ReferencedItem",
+              priority = 400,
+            })
+          end
+        end
+      end
+    end
+  end
+  print(("[%d/%d]"):format(items, refs))
+end
+
+vim.keymap.set("n", "<Leader>wcu", function()
+  mark_used(1, vim.api.nvim_buf_line_count(0))
+end, { desc = "Underline referenced list items for file" })
+
+vim.keymap.set("x", "<Leader>wcu", function()
+  local first = vim.fn.line "v"
+  local last = vim.fn.line "."
+  if first > last then
+    first, last = last, first
+  end
+  vim.cmd "normal! \27"
+  mark_used(first, last)
+end, { desc = "Underline referenced list items for selection" })
+
+vim.keymap.set("n", "<Leader>wcc", function()
+  clear_used()
+  for _, b in ipairs(vim.api.nvim_list_bufs()) do
+    if vim.api.nvim_buf_is_loaded(b) then
+      vim.api.nvim_buf_clear_namespace(b, ref_ns, 0, -1)
+    end
+  end
+end, { desc = "Clear reference underlines" })
+
 vim.keymap.set("n", "<Leader>wcr", function()
   check_refs(1, vim.api.nvim_buf_line_count(0))
 end, { desc = "Count resolvable list references in file" })
@@ -476,6 +603,55 @@ vim.keymap.set("x", "<Leader>wch", function()
   check_refs(first, last, true)
 end, { desc = "Check references and suggest fixes in selection" })
 
+local function find_md_file(name)
+  local target = name .. ".md"
+  for _, b in ipairs(vim.api.nvim_list_bufs()) do
+    local p = vim.api.nvim_buf_get_name(b)
+    if p ~= "" and vim.fn.fnamemodify(p, ":t") == target then
+      return p
+    end
+  end
+  local dir = vim.fn.expand "%:p:h"
+  for _, base in ipairs { dir, vim.fn.getcwd() } do
+    local direct = base .. "/" .. target
+    if vim.uv.fs_stat(direct) then
+      return direct
+    end
+    local found = vim.fn.findfile(target, base .. "/**")
+    if found ~= "" then
+      return vim.fn.fnamemodify(found, ":p")
+    end
+  end
+end
+
+local function jump_file_ref()
+  local line = vim.api.nvim_get_current_line()
+  local col = vim.api.nvim_win_get_cursor(0)[2] + 1
+  for _, ref in ipairs(parse_refs(line)) do
+    if col >= ref.s and col <= ref.e then
+      local path = find_md_file(ref.segments[1])
+      if path then
+        local marker = table.concat(ref.segments, "::", 2)
+        local buf = vim.fn.bufadd(path)
+        vim.fn.bufload(buf)
+        vim.cmd "normal! m'"
+        vim.api.nvim_set_current_buf(buf)
+        for lnum, text in ipairs(vim.api.nvim_buf_get_lines(buf, 0, -1, false)) do
+          local s = text:find(marker, 1, true)
+          if s then
+            vim.api.nvim_win_set_cursor(0, { lnum, s - 1 })
+            vim.cmd "normal! zvzz"
+            return true
+          end
+        end
+        vim.notify("Marker not found in " .. path .. ": " .. marker, vim.log.levels.WARN)
+        return true
+      end
+    end
+  end
+  return false
+end
+
 vim.api.nvim_create_autocmd("FileType", {
   pattern = "markdown",
   callback = function(args)
@@ -503,6 +679,9 @@ vim.api.nvim_create_autocmd("FileType", {
         buf, lnum = search_buffers(segments, false)
       end
       if not buf then
+        if jump_file_ref() then
+          return
+        end
         vim.notify("Scope not found: " .. table.concat(segments, "::"), vim.log.levels.WARN)
         return
       end
