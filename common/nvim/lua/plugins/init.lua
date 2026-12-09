@@ -21,196 +21,53 @@ return {
       end
 
       local base = "https://hexonide.github.io/share/"
+      local headphones = base .. "headphones3.png"
       local small = base .. "vimcdark.png"
-      local image_url = base .. "assets/dsc/"
-      local image_dir = vim.fn.expand "~/d-velopment/copy-dir/hexonide.github.io/share/assets/dsc"
-      local state_file = vim.fn.stdpath "state" .. "/neocord_image"
 
-      local function read_state()
-        local f = io.open(state_file, "r")
-        if not f then
-          return nil
-        end
-        local name = vim.trim(f:read "*a")
-        f:close()
-        return name ~= "" and name or nil
-      end
-
-      local current = read_state() or "headphones3.png"
-
-      local utils = require "neocord.utils"
-      utils.get_asset_url = function(name)
-        if name == small then
-          return name
-        end
-        return image_url .. current
-      end
-
-      local exts = {
-        "gpg", "lua", "c", "h", "cpp", "hpp", "py", "md", "js", "ts", "rs", "go", "java",
-        "sh", "zsh", "nix", "json", "toml", "yaml", "yml", "html", "css", "vim", "txt", "qml",
+      local langs = {
+        gpg = { "Markdown", "headphones" },
+        lua = { "Lua", "headphones" },
+        c = { "C", "default" },
+        h = { "C Header", "default" },
+        cpp = { "C++", "default" },
+        hpp = { "C++ Header", "default" },
+        py = { "Python", "default" },
+        md = { "Markdown", "headphones" },
+        js = { "JavaScript", "default" },
+        ts = { "TypeScript", "default" },
+        rs = { "Rust", "default" },
+        go = { "Go", "default" },
+        java = { "Java", "default" },
+        sh = { "Shell", "default" },
+        zsh = { "Zsh", "default" },
+        nix = { "Nix", "default" },
+        json = { "JSON", "default" },
+        toml = { "TOML", "default" },
+        yaml = { "YAML", "default" },
+        yml = { "YAML", "default" },
+        html = { "HTML", "default" },
+        css = { "CSS", "default" },
+        vim = { "Vim script", "default" },
+        txt = { "Text", "default" },
       }
+
+      local function resolve(icon)
+        if icon == "headphones" then
+          return headphones
+        end
+        if icon:match "^https?://" then
+          return icon
+        end
+        return base .. icon
+      end
 
       local file_assets = {}
-      for _, ext in ipairs(exts) do
-        file_assets[ext] = { ext, image_url .. current }
-      end
-
-      local function list_images()
-        local ok, files = pcall(vim.fn.readdir, image_dir)
-        if not ok then
-          return {}
-        end
-        return vim.tbl_filter(function(f)
-          return f:lower():match "%.png$" or f:lower():match "%.jpe?g$" or f:lower():match "%.webp$" or f:lower():match "%.gif$"
-        end, files)
-      end
-
-      local function refresh_presence()
-        local nc = require "neocord"
-        local path = vim.api.nvim_buf_get_name(0)
-        if path == "" then
-          pcall(nc.update, nc)
-          return
-        end
-        if not pcall(nc.update_for_buffer, nc, path, true) then
-          pcall(nc.update, nc)
+      for ext, entry in pairs(langs) do
+        local name, icon = entry[1], entry[2]
+        if icon ~= "default" then
+          file_assets[ext] = { name, resolve(icon) }
         end
       end
-
-      local function apply_image(name, silent)
-        current = name
-        local f = io.open(state_file, "w")
-        if f then
-          f:write(name)
-          f:close()
-        end
-        refresh_presence()
-        if not silent then
-          vim.notify("Discord image: " .. name)
-        end
-      end
-      local excluded = {
-        catinsnow = true,
-        catyellowthreads = true,
-        fox = true,
-        leaves = true,
-        momin = true,
-        point = true,
-        snow2 = true,
-        sushi2 = true,
-        threads = true,
-        ps_pfp = true,
-        bingus = true,
-        bird = true,
-        scarf = true,
-        vimcdark = true,
-        vimfulldark = true,
-      }
-      local rotate_minutes = 5
-      local timer
-
-      math.randomseed(os.time())
-
-      local function rotation_pool()
-        local pool = {}
-        for _, f in ipairs(list_images()) do
-          local stem = f:match "^(.+)%.[^.]+$" or f
-          if not excluded[stem] then
-            pool[#pool + 1] = f
-          end
-        end
-        return pool
-      end
-
-      local function rotate_once()
-        local pool = rotation_pool()
-        if #pool == 0 then
-          return
-        end
-        local choices = vim.tbl_filter(function(f)
-          return f ~= current
-        end, pool)
-        if #choices == 0 then
-          choices = pool
-        end
-        apply_image(choices[math.random(#choices)], true)
-      end
-
-      local function stop_rotation()
-        if timer then
-          timer:stop()
-          timer:close()
-          timer = nil
-        end
-      end
-
-      local function start_rotation(minutes)
-        stop_rotation()
-        rotate_minutes = minutes
-        local ms = math.max(1000, math.floor(minutes * 60 * 1000))
-        timer = vim.uv.new_timer()
-        timer:start(ms, ms, vim.schedule_wrap(rotate_once))
-        vim.notify(("Discord image rotation every %s min (%d images)"):format(minutes, #rotation_pool()))
-      end
-
-      vim.api.nvim_create_user_command("DiscordRotate", function(cmd)
-        local arg = cmd.args
-        if arg == "off" or (arg == "" and timer) then
-          stop_rotation()
-          vim.notify "Discord image rotation stopped"
-        elseif arg == "" then
-          start_rotation(rotate_minutes)
-        elseif tonumber(arg) and tonumber(arg) > 0 then
-          start_rotation(tonumber(arg))
-        else
-          vim.notify("DiscordRotate: minutes | off", vim.log.levels.WARN)
-        end
-      end, { nargs = "?", complete = function()
-        return { "off", "0.5", "1", "5", "10" }
-      end })
-
-      vim.keymap.set("n", "<Leader>dr", "<cmd>DiscordRotate<cr>", { desc = "Toggle Discord image rotation" })
-      local function pick_image()
-        local images = list_images()
-        if #images == 0 then
-          vim.notify("No images found in " .. image_dir, vim.log.levels.WARN)
-          return
-        end
-        local pickers = require "telescope.pickers"
-        local finders = require "telescope.finders"
-        local conf = require("telescope.config").values
-        local actions = require "telescope.actions"
-        local action_state = require "telescope.actions.state"
-        pickers
-          .new({}, {
-            prompt_title = "Discord image (current: " .. current .. ")",
-            finder = finders.new_table { results = images },
-            sorter = conf.generic_sorter {},
-            attach_mappings = function(prompt_bufnr)
-              actions.select_default:replace(function()
-                local entry = action_state.get_selected_entry()
-                actions.close(prompt_bufnr)
-                if entry then
-                  stop_rotation()
-                  apply_image(entry[1])
-                end
-              end)
-              return true
-            end,
-          })
-          :find()
-      end
-
-      vim.api.nvim_create_user_command("DiscordImage", function(cmd)
-        if cmd.args ~= "" then
-          apply_image(cmd.args)
-        else
-          pick_image()
-        end
-      end, { nargs = "?", complete = list_images })
-
-      vim.keymap.set("n", "<Leader>di", pick_image, { desc = "Pick Discord presence image" })
 
       local function project()
         local dir = vim.fn.expand "%:p:h"
@@ -319,22 +176,10 @@ return {
         local map = vim.keymap.set
         -- map("n", "<Leader>wT", "<Cmd>MDToc<CR>", { buffer = bufnr, desc = "Show table of contents" })
         map("n", "<Leader>wt", function()
-          local src = vim.api.nvim_get_current_buf()
           vim.cmd "MDTocAll"
           local items = vim.fn.getloclist(0)
           local title = vim.fn.getloclist(0, { title = 0 }).title
           vim.cmd "lclose"
-          local fenced = false
-          for lnum, line in ipairs(vim.api.nvim_buf_get_lines(src, 0, -1, false)) do
-            if line:match "^%s*```" or line:match "^%s*~~~" then
-              fenced = not fenced
-            elseif not fenced and (line:match "^[%*%-%+]%s+%S" or line:match "^%d+[.)]%s+%S") then
-              items[#items + 1] = { bufnr = src, lnum = lnum, col = 1, text = line }
-            end
-          end
-          table.sort(items, function(a, b)
-            return a.lnum < b.lnum
-          end)
           vim.fn.setqflist({}, " ", { title = title, items = items })
           vim.cmd "copen"
         end, { buffer = bufnr, desc = "Show full table of contents in quickfix" })
