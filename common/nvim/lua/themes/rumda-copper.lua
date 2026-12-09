@@ -60,6 +60,9 @@ heading_groups["RenderMarkdownCodeInline"] = { bg = M.base_30.black2, bold = tru
 M.type = "light"
 M.polish_hl = {
   defaults = heading_groups,
+  treesitter = {
+    ["@markup.strikethrough"] = { fg = M.base_30.grey, strikethrough = true },
+  },
   statusline = {
     St_cwd_icon      = { fg = "#72828a", bg = "#e9bc88" },
     St_cwd_text      = { fg = "#45373c", bg = "#e9bc88" },
