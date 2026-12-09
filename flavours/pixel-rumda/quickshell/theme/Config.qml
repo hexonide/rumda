@@ -50,6 +50,8 @@ Singleton {
   readonly property int osdMargBottom: 80
   readonly property int osdPad: 8
 
+  readonly property string workspaceLook: "slanted"
+  readonly property string workspaceBackend: "hyprland"
   // readonly property int wkSpaceSpacing: 3
   // readonly property int wspaceModuleInnerSpacing: -3
   // readonly property int workspaceWidth: 12

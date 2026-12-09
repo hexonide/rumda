@@ -1,20 +1,24 @@
 import QtQuick
 import QtQuick.Layouts
-import QtQuick.Controls
-import QtQuick.Shapes
-import Quickshell
-import Quickshell.Io
-import Quickshell.Wayland
-import Quickshell.Hyprland
-import Quickshell.Services.UPower
-import Quickshell.Services.SystemTray
-import Quickshell.Services.Pipewire
-import Quickshell.Services.Mpris
-import Qt5Compat.GraphicalEffects
 import qs.theme
+import qs.shared.bar.barModules.helpers.workspaces
 
 Rectangle {
   id: root
+  readonly property url pillSource: Config.workspaceLook === "rect" ? "helpers/workspaces/WorkspaceRect.qml" : "helpers/workspaces/WorkspaceSlanted.qml"
+
+  Loader {
+    id: switcherLoader
+    source: Config.workspaceBackend === "sway" ? "helpers/workspaces/SwayWorkspaceSwitcher.qml" : "helpers/workspaces/HyprWorkspaceSwitcher.qml"
+  }
+
+  readonly property var switcher: switcherLoader.item
+  Loader {
+    id: pillSpec
+    source: root.pillSource
+    visible: false
+  }
+
   Rectangle {
     id: shadowpowerRect
     anchors.top: root.top
@@ -28,11 +32,6 @@ Rectangle {
     radius: Config.innerBMSRadius
   }
   readonly property int moduleWidth: 30
-  readonly property int workspaceInnerSpacing: -3
-  readonly property int workspaceWidth: 12
-  readonly property int workspaceActiveHeight: 34
-  readonly property int workspaceInactiveHeight: 19
-  readonly property int workspaceShapeWidth: 8
 
   Layout.alignment: Qt.AlignHCenter
   implicitHeight: childrenRect.height + 19
@@ -43,100 +42,45 @@ Rectangle {
   border.color: Colors.shadowColorBM
 
   ColumnLayout {
-    spacing: workspaceInnerSpacing
+    spacing: pillSpec.item ? pillSpec.item.innerSpacing : 0
     anchors.centerIn: parent
 
     Repeater {
-      model: Hyprland.workspaces
+      model: root.switcher ? root.switcher.model : null
 
       delegate: Item {
         id: workspaceItem
-        required property var modelData
+        required property var model
         property bool hovered: false
+        readonly property bool active: root.switcher ? root.switcher.isActive(workspaceItem.model) : false
 
-        width: root.workspaceWidth
-        Layout.preferredHeight: modelData.active ? root.workspaceActiveHeight : root.workspaceInactiveHeight
+        width: pillSpec.item.cellWidth
+        Layout.preferredHeight: active ? pillSpec.item.activeHeight : pillSpec.item.inactiveHeight
         Layout.alignment: Qt.AlignHCenter
 
-        Shape {
-          id: workspaceShape
-          anchors.centerIn: parent
-          width: root.workspaceShapeWidth
-          height: parent.height
-          antialiasing: true
-          smooth: true
-          layer.enabled: true
-          layer.samples: 8
-
-          ShapePath {
-            fillColor: (workspaceItem.modelData.active || workspaceItem.hovered) ? Colors.accent2Color :
-                                                                                   Colors.indicatorBGColor
-            strokeColor: "transparent"
-            strokeWidth: 0
-
-            startX: 1
-            startY: 8
-
-            PathLine {
-              x: 7
-              y: 2
-            }
-            PathArc {
-              x: 8
-              y: 3
-              radiusX: 2
-              radiusY: 2
-            }
-
-            PathLine {
-              x: 8
-              y: workspaceShape.height - 10
-            }
-            PathArc {
-              x: 7
-              y: workspaceShape.height - 8
-              radiusX: 2
-              radiusY: 2
-            }
-
-            PathLine {
-              x: 1
-              y: workspaceShape.height - 2
-            }
-            PathArc {
-              x: 0
-              y: workspaceShape.height - 3
-              radiusX: 2
-              radiusY: 2
-            }
-
-            PathLine {
-              x: 0
-              y: 10
-            }
-            PathArc {
-              x: 1
-              y: 8
-              radiusX: 2
-              radiusY: 2
-            }
+        Behavior on Layout.preferredHeight {
+          NumberAnimation {
+            duration: pillSpec.item.layoutAnimDuration
+            easing.type: pillSpec.item.layoutAnimEasing
           }
+        }
 
-          Behavior on height {
-            NumberAnimation {
-              duration: 200
-              easing.type: Easing.OutQuart
-            }
+        Loader {
+          anchors.centerIn: parent
+          source: root.pillSource
+          onLoaded: {
+            item.height = Qt.binding(() => workspaceItem.height);
+            item.active = Qt.binding(() => workspaceItem.active);
+            item.hovered = Qt.binding(() => workspaceItem.hovered);
           }
         }
 
         MouseArea {
           anchors.fill: parent
-          onWheel: wheel => {
-            const direction = wheel.angleDelta.y > 0 ? "-1" : "+1";
-            Hyprland.dispatch(Hyprland.usingLua ? 'hl.dsp.focus({ workspace = "e' + direction + '" })' :
-                                                  "workspace e" + direction);
-          }
+          hoverEnabled: root.switcher ? root.switcher.hoverEnabled : false
+          onEntered: workspaceItem.hovered = true
+          onExited: workspaceItem.hovered = false
+          onWheel: wheel => root.switcher.scroll(wheel.angleDelta.y > 0)
         }
       }
     }
