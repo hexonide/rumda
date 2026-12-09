@@ -8,7 +8,9 @@ Singleton {
   function pick(light, dark) {
     return showLightBar ? light : dark;
   }
-
+  function pickBarSide(left, right) {
+    return barSide === "left" ? left : right;
+  }
   // User Configuration
   readonly property string username: Common.cUsername
   readonly property string configPath: Common.cConfigPath
@@ -23,10 +25,11 @@ Singleton {
 
   // Bar Configuration
   property bool showLightBar: Common.cShowLightBar
+  readonly property string barSide: "left"
   readonly property int barMarginTop: 80
   readonly property int barMarginBottom: 80
-  readonly property int barMarginLeft: 18
-  readonly property int barMarginRight: 1
+  readonly property int barMarginLeft: pickBarSide(18, -10)
+  readonly property int barMarginRight: pickBarSide(-18, 18)
   readonly property int barWidth: 48
   readonly property int barRadius: 0
   readonly property int innerBModulesRadius: 0

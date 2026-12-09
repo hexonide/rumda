@@ -24,9 +24,33 @@ Scope {
   property var shellRoot
   property int margint: Config.barMarginTop
   property int marginb: Config.barMarginBottom
-  property int moduleWrapperGap: 3
   property bool snapping: false
+  property int moduleWrapperGap: 3
+  readonly property bool sideLeft: Config.barSide === "left"
+  readonly property int edgeMargin: sideLeft ? Config.barMarginLeft : Config.barMarginRight
+  readonly property int hiddenMargin: -(bar.implicitWidth + 2)
   property bool barVisible: true
+  property real edgeOffset: barVisible ? edgeMargin : hiddenMargin
+
+  Behavior on edgeOffset {
+    NumberAnimation {
+      duration: 100
+      easing.type: Easing.InOutQuint
+    }
+  }
+
+  IpcHandler {
+    target: "bar"
+    function toggle(): void {
+      barScope.barVisible = !barScope.barVisible;
+    }
+    function show(): void {
+      barScope.barVisible = true;
+    }
+    function hide(): void {
+      barScope.barVisible = false;
+    }
+  }
 
   Dashboard {}
   Notifications {}
@@ -70,28 +94,28 @@ Scope {
   
   function toggleBar() {
     barVisible = !barVisible;
-    // barRectangle.anchors.topMargin = barVisible ? barScope.margint : Config.syncTbar;
-    // barRectangle.anchors.bottomMargin = barVisible ? barScope.marginb : Config.syncBbar;
   }
 
   PopoutVolume {}
   WlrLayershell {
     id: bar
-    anchors {
-      top: true
-      bottom: true
-      left: true
-    }
     layer: WlrLayer.Top
     implicitWidth: Config.barWidth + Config.barBorderWidth + Config.shadowOffsetX
     color: Colors.devCol2
-    visible: barScope.barVisible
+    visible: barScope.barVisible || barScope.edgeOffset > barScope.hiddenMargin
+    anchors {
+      top: true
+      bottom: true
+      left: barScope.sideLeft
+      right: !barScope.sideLeft
+    }
     margins {
-      left: Config.barMarginLeft
-      right: Config.barMarginRight
+      left: barScope.sideLeft ? barScope.edgeOffset : Config.barMarginLeft
+      right: barScope.sideLeft ? Config.barMarginRight : barScope.edgeOffset
       top: 0
       bottom: 0
     }
+
     MouseArea {
       anchors.fill: parent
       onWheel: wheel => {
