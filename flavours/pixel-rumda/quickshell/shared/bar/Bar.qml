@@ -26,9 +26,17 @@ Scope {
   property int marginb: Config.barMarginBottom
   property int moduleWrapperGap: 3
   property bool snapping: false
+  property bool barVisible: true
 
   Dashboard {}
   Notifications {}
+
+  IpcHandler {
+    target: "bar"
+    function toggle(): void {
+      barScope.toggleBar();
+    }
+  }
 
   signal barLoaded
   function initialiseBar() {
@@ -59,6 +67,12 @@ Scope {
     barRectangle.anchors.bottomMargin = Config.syncBbar;
     barSignalTheme();
   }
+  
+  function toggleBar() {
+    barVisible = !barVisible;
+    // barRectangle.anchors.topMargin = barVisible ? barScope.margint : Config.syncTbar;
+    // barRectangle.anchors.bottomMargin = barVisible ? barScope.marginb : Config.syncBbar;
+  }
 
   PopoutVolume {}
   WlrLayershell {
@@ -71,6 +85,7 @@ Scope {
     layer: WlrLayer.Top
     implicitWidth: Config.barWidth + Config.barBorderWidth + Config.shadowOffsetX
     color: Colors.devCol2
+    visible: barScope.barVisible
     margins {
       left: Config.barMarginLeft
       right: Config.barMarginRight

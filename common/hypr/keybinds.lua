@@ -87,6 +87,7 @@ hl.bind("F4", hl.dsp.exec_cmd("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"),
 hl.bind("F3", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"), { locked = true, repeating = true })
 hl.bind("F10", hl.dsp.exec_cmd("playerctl position 0"), { locked = true })
 hl.bind("F11", hl.dsp.exec_cmd([["/home/$USER/.config/rumda/scripts/notif_toggle.sh"]]))
+hl.bind("F12", hl.dsp.exec_cmd([["/home/$USER/.config/rumda/scripts/bar_toggle.sh"]]))
 
 hl.bind(mainMod .. " + TAB", hl.dsp.exec_cmd([[echo "toggle" > /tmp/qs-dashboard.fifo]]))
 hl.bind(mainMod .. " + Semicolon", hl.dsp.layout("splitratio -0.1"), { repeating = true })
