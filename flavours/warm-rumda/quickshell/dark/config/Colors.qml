@@ -29,4 +29,10 @@ Singleton {
   property color powerButtons: "#2b221a"  // bg color of the buttons (used in all buttons for consistency)
   //========================================
   property color dashAccentColor: "#3A2D00"  // ignore this
+  readonly property color notifText1: "#f2cdac"
+  property color notifBorderCritical: "#2b221a"
+  property color notifBorderNormal: "#2b221a"
+  property color notifTimeBarCritical: "#9A4235"
+  property color notifTimeBarNormal: "#c47c4f"
+
 }

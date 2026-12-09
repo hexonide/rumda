@@ -5,8 +5,6 @@ import QtQuick.Layouts
 import qs.dark.config
 
 Scope {
-  readonly property color textDark: "#f2cdac"
-
   NotificationServer {
     id: server
     actionsSupported: true
@@ -37,14 +35,14 @@ Scope {
           id: slot
           required property Notification modelData
           required property int index
-          property real shakeX: 0
+
           readonly property bool critical: modelData.urgency === NotificationUrgency.Critical
           readonly property bool isShot: modelData.appName === "screenshot"
           readonly property real timeoutMs: modelData.expireTimeout > 0
             ? modelData.expireTimeout * 1000
             : Config.notifTimeout
           readonly property real offscreen: Config.notifWidth + Config.notifShadowOffsetX
-
+          property real shakeX: 0
           property real progress: 1.0
           property real slideX: offscreen
           property bool closing: false
@@ -94,6 +92,7 @@ Scope {
               else slot.modelData.expire()
             }
           }
+
           Timer {
             interval: Config.notifShakeInterval
             repeat: true
@@ -128,7 +127,7 @@ Scope {
             height: innerCol.implicitHeight + Config.notifPadding * 2
               + Config.notifBarTopMargin + Config.notifBarHeight
             color: Colors.dashBGColor
-            border.color: Colors.dashBGColor
+            border.color: slot.critical ? Colors.notifBorderCritical : Colors.notifBorderNormal
             border.width: Config.notifBorderWidth
             radius: Config.notifRadius
 
@@ -205,7 +204,7 @@ Scope {
                     Layout.fillWidth: true
                     text: slot.rich(slot.modelData.summary)
 										textFormat: Text.RichText
-                    color: textDark
+                    color: Colors.notifText1
                     font.family: Config.notifFont
                     font.pixelSize: 16
                     font.bold: true
@@ -260,7 +259,7 @@ Scope {
                     horizontalAlignment: Text.AlignHCenter
                     elide: Text.ElideRight
                     text: parent.modelData.text
-                    color: textDark
+                    color: Colors.notifText1
                     font.family: Config.notifFont
                     font.pixelSize: 13
                   }
@@ -278,7 +277,7 @@ Scope {
               y: card.height - Config.notifPadding - Config.notifBarHeight
               width: (card.width - Config.notifPadding * 2) * slot.progress
               height: Config.notifBarHeight
-              color: slot.critical ? Colors.errorColor : Colors.accent2Color
+              color: slot.critical ? Colors.notifTimeBarCritical : Colors.notifTimeBarNormal
             }
           }
         }
