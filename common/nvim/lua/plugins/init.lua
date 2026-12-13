@@ -47,8 +47,31 @@ return {
       end
 
       local exts = {
-        "gpg", "lua", "c", "h", "cpp", "hpp", "py", "md", "js", "ts", "rs", "go", "java",
-        "sh", "zsh", "nix", "json", "toml", "yaml", "yml", "html", "css", "vim", "txt", "qml",
+        "gpg",
+        "lua",
+        "c",
+        "h",
+        "cpp",
+        "hpp",
+        "py",
+        "md",
+        "js",
+        "ts",
+        "rs",
+        "go",
+        "java",
+        "sh",
+        "zsh",
+        "nix",
+        "json",
+        "toml",
+        "yaml",
+        "yml",
+        "html",
+        "css",
+        "vim",
+        "txt",
+        "qml",
       }
 
       local file_assets = {}
@@ -62,7 +85,10 @@ return {
           return {}
         end
         return vim.tbl_filter(function(f)
-          return f:lower():match "%.png$" or f:lower():match "%.jpe?g$" or f:lower():match "%.webp$" or f:lower():match "%.gif$"
+          return f:lower():match "%.png$"
+            or f:lower():match "%.jpe?g$"
+            or f:lower():match "%.webp$"
+            or f:lower():match "%.gif$"
         end, files)
       end
 
@@ -166,9 +192,12 @@ return {
         else
           vim.notify("DiscordRotate: minutes | off", vim.log.levels.WARN)
         end
-      end, { nargs = "?", complete = function()
-        return { "off", "0.5", "1", "5", "10" }
-      end })
+      end, {
+        nargs = "?",
+        complete = function()
+          return { "off", "0.5", "1", "5", "10" }
+        end,
+      })
 
       vim.keymap.set("n", "<Leader>dr", "<cmd>DiscordRotate<cr>", { desc = "Toggle Discord image rotation" })
       local function pick_image()
@@ -318,6 +347,15 @@ return {
       on_attach = function(bufnr)
         local map = vim.keymap.set
         -- map("n", "<Leader>wT", "<Cmd>MDToc<CR>", { buffer = bufnr, desc = "Show table of contents" })
+        map("n", "<Leader>wT", function()
+          vim.cmd "MDTocAll"
+          local items = vim.fn.getloclist(0)
+          local title = vim.fn.getloclist(0, { title = 0 }).title
+          vim.cmd "lclose"
+          vim.fn.setqflist({}, " ", { title = title, items = items })
+          vim.cmd "copen"
+        end, { buffer = bufnr, desc = "Show headers table of contents in quickfix" })
+
         map("n", "<Leader>wt", function()
           local src = vim.api.nvim_get_current_buf()
           vim.cmd "MDTocAll"
