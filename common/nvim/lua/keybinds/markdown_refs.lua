@@ -490,12 +490,25 @@ local function check_refs(first, last, with_fixes)
     })
   end
   print(("[%d/%d]"):format(found, total))
-  if with_fixes and #unresolved > 0 then
-    vim.schedule(function()
-      offer_fixes(buf, unresolved, function()
-        check_refs(first, last, true)
+  if with_fixes then
+    if #unresolved > 0 then
+      local qf = {}
+      for _, u in ipairs(unresolved) do
+        local text = vim.api.nvim_buf_get_lines(buf, u.lnum - 1, u.lnum, false)[1] or ""
+        qf[#qf + 1] = { bufnr = buf, lnum = u.lnum, col = u.ref.s, text = vim.trim(text) }
+      end
+      vim.fn.setqflist({}, " ", { title = "Unresolved references", items = qf })
+      local win = vim.api.nvim_get_current_win()
+      vim.cmd "copen"
+      vim.api.nvim_set_current_win(win)
+      vim.schedule(function()
+        offer_fixes(buf, unresolved, function()
+          check_refs(first, last, true)
+        end)
       end)
-    end)
+    elseif vim.fn.getqflist({ title = 1 }).title == "Unresolved references" then
+      vim.cmd "cclose"
+    end
   end
 end
 
@@ -636,13 +649,27 @@ local function jump_file_ref()
         vim.fn.bufload(buf)
         vim.cmd "normal! m'"
         vim.api.nvim_set_current_buf(buf)
-        for lnum, text in ipairs(vim.api.nvim_buf_get_lines(buf, 0, -1, false)) do
+        local lines = vim.api.nvim_buf_get_lines(buf, 0, -1, false)
+        local fenced = false
+        local header_hit, any_hit
+        for lnum, text in ipairs(lines) do
+          if text:match "^%s*```" or text:match "^%s*~~~" then
+            fenced = not fenced
+          end
           local s = text:find(marker, 1, true)
           if s then
-            vim.api.nvim_win_set_cursor(0, { lnum, s - 1 })
-            vim.cmd "normal! zvzz"
-            return true
+            if not fenced and text:match "^#+%s" then
+              header_hit = { lnum, s - 1 }
+              break
+            end
+            any_hit = any_hit or { lnum, s - 1 }
           end
+        end
+        local hit = header_hit or any_hit
+        if hit then
+          vim.api.nvim_win_set_cursor(0, hit)
+          vim.cmd "normal! zvzz"
+          return true
         end
         vim.notify("Marker not found in " .. path .. ": " .. marker, vim.log.levels.WARN)
         return true

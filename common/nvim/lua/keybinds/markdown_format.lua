@@ -59,16 +59,30 @@ end, { desc = "Strikethrough selection, or list items in line mode & block mode"
 
 -- count strikethrough
 local function strike_count(first, last)
-  local struck, total = 0, 0
-  for _, line in ipairs(vim.api.nvim_buf_get_lines(0, first - 1, last, false)) do
+  local lines = vim.api.nvim_buf_get_lines(0, first - 1, last, false)
+  local units, cur, cur_indent = {}, nil, nil
+  for _, line in ipairs(lines) do
     if line:match "%S" then
-      total = total + 1
-      if line:find "~~.-~~" then
-        struck = struck + 1
+      local indent = #line:match "^%s*"
+      local is_item = line:match "^%s*[%*%-%+]%s" or line:match "^%s*%d+[.)]%s"
+      if cur and cur_indent and not is_item and indent > cur_indent then
+        cur[#cur + 1] = line
+      else
+        cur = { line }
+        cur_indent = is_item and indent or nil
+        units[#units + 1] = cur
       end
+    else
+      cur, cur_indent = nil, nil
     end
   end
-  print(("[%d/%d]"):format(struck, total))
+  local struck = 0
+  for _, unit in ipairs(units) do
+    if table.concat(unit, "\n"):find "~~.-~~" then
+      struck = struck + 1
+    end
+  end
+  print(("[%d/%d]"):format(struck, #units))
 end
 
 vim.keymap.set("v", "<Leader>wcs", function()
