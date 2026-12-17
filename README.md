@@ -208,3 +208,7 @@ And lastly, something to setup the custom discord theme.
 
 
 [![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/G8N029S3ZS)
+
+Copyright (C) 2026 hexonide
+This project is licensed under GPL-3.0-or-later.
+See LICENSE.
