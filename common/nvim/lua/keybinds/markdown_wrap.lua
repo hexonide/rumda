@@ -115,42 +115,93 @@ local function center_titles(first, last, width)
   end
 end
 
+
+
 local tw_range = { 70, 85 }
 
-local function reflow_ranges(buf, ranges, offset, width)
-  local total, count = 0, 0
-  vim.api.nvim_buf_call(buf, function()
-    local saved = {
-      tw = vim.bo.textwidth,
-      fo = vim.bo.formatoptions,
-      fe = vim.bo.formatexpr,
-      flp = vim.bo.formatlistpat,
-    }
-    vim.bo.textwidth = width
-    vim.bo.formatexpr = ""
-    vim.bo.formatoptions = saved.fo:gsub("n", "") .. "n"
-    vim.bo.formatlistpat = [[^\s*\d\+[\]:.)}\t ]\s*\|^\s*[-*+]\s\+]]
-    for i = #ranges, 1, -1 do
-      local s, e = ranges[i][1] - offset, ranges[i][2] - offset
-      local before = vim.api.nvim_buf_line_count(0)
-      vim.cmd(("normal! %dGgq%dG"):format(s, e))
-      local new_end = e + vim.api.nvim_buf_line_count(0) - before
-      local res = vim.api.nvim_buf_get_lines(0, s - 1, new_end, false)
-      for j = 1, #res - 1 do
-        local nxt = res[j + 1]
-        if not nxt:match "^%s*[%*%-%+]%s" and not nxt:match "^%s*%d+[.)]%s" then
-          local gap = width - vim.fn.strdisplaywidth(res[j])
-          total = total + gap * gap
-          count = count + 1
-        end
+local function starts_block(w)
+  return w:match "^[%*%+%-=]+$" ~= nil
+    or w:match "^___+$" ~= nil
+    or w:match "^%d+[.)]$" ~= nil
+    or w:match "^#+$" ~= nil
+    or w:match "^[>|<]" ~= nil
+    or w:match "^```" ~= nil
+    or w:match "^~~~" ~= nil
+end
+
+local function chunk(words)
+  local out = {}
+  for _, w in ipairs(words) do
+    if #out > 0 and starts_block(w) then
+      out[#out] = out[#out] .. " " .. w
+    else
+      out[#out + 1] = w
+    end
+  end
+  return out
+end
+
+local function wrap_block(block, width)
+  local words = chunk(block.raw)
+  local first = block.indent .. (block.marker and (block.marker .. " ") or "")
+  local rest = block.marker and (block.indent .. string.rep(" ", #block.marker + 1)) or block.indent
+  if #words == 0 then
+    return { (first:gsub("%s+$", "")) }
+  end
+  local out, cur = {}, first
+  local curw, restw = vim.fn.strdisplaywidth(first), vim.fn.strdisplaywidth(rest)
+  local fresh = true
+  for _, w in ipairs(words) do
+    local ww = vim.fn.strdisplaywidth(w)
+    if fresh then
+      cur, curw, fresh = cur .. w, curw + ww, false
+    elseif curw + 1 + ww <= width then
+      cur, curw = cur .. " " .. w, curw + 1 + ww
+    else
+      out[#out + 1] = cur
+      cur, curw = rest .. w, restw + ww
+    end
+  end
+  out[#out + 1] = cur
+  return out
+end
+
+local function wrap_lines(lines, width)
+  local blocks = {}
+  for _, line in ipairs(lines) do
+    local indent, marker, text = line:match "^(%s*)([%*%-%+])%s+(.*)$"
+    if not indent then
+      indent, marker, text = line:match "^(%s*)(%d+[.)])%s+(.*)$"
+    end
+    local cur
+    if indent then
+      cur = { indent = indent, marker = marker, raw = {} }
+      blocks[#blocks + 1] = cur
+    else
+      cur = blocks[#blocks]
+      if not cur then
+        cur = { indent = line:match "^%s*", raw = {} }
+        blocks[1] = cur
+      end
+      text = line
+    end
+    for w in text:gmatch "%S+" do
+      cur.raw[#cur.raw + 1] = w
+    end
+  end
+  local out, total, count = {}, 0, 0
+  for _, block in ipairs(blocks) do
+    local wrapped = wrap_block(block, width)
+    for i, l in ipairs(wrapped) do
+      out[#out + 1] = l
+      if i < #wrapped then
+        local gap = width - vim.fn.strdisplaywidth(l)
+        total = total + gap * gap
+        count = count + 1
       end
     end
-    vim.bo.textwidth = saved.tw
-    vim.bo.formatoptions = saved.fo
-    vim.bo.formatexpr = saved.fe
-    vim.bo.formatlistpat = saved.flp
-  end)
-  return count > 0 and total / count or 0
+  end
+  return out, total, count
 end
 
 local function wrap_selection(count, center)
@@ -185,27 +236,32 @@ local function wrap_selection(count, center)
 
   local width = count
   if #ranges > 0 then
+    local originals = {}
+    for i, r in ipairs(ranges) do
+      originals[i] = vim.api.nvim_buf_get_lines(0, r[1] - 1, r[2], false)
+    end
     if count == 0 then
-      local snapshot = vim.api.nvim_buf_get_lines(0, first - 1, last, false)
-      local scratch = vim.api.nvim_create_buf(false, true)
-      for _, opt in ipairs { "tabstop", "shiftwidth", "expandtab", "comments" } do
-        vim.bo[scratch][opt] = vim.bo[opt]
-      end
       local best
       for w = tw_range[2], tw_range[1], -1 do
-        vim.api.nvim_buf_set_lines(scratch, 0, -1, false, snapshot)
-        local score = reflow_ranges(scratch, ranges, first - 1, w)
+        local total, n = 0, 0
+        for _, old in ipairs(originals) do
+          local _, t, c = wrap_lines(old, w)
+          total, n = total + t, n + c
+        end
+        local score = n > 0 and total / n or 0
         if not best or score < best then
-          best = score
-          width = w
+          best, width = score, w
         end
       end
-      vim.api.nvim_buf_delete(scratch, { force = true })
       vim.notify("Wrapped at " .. width)
     end
-    local before = vim.api.nvim_buf_line_count(0)
-    reflow_ranges(0, ranges, 0, width)
-    last = last + vim.api.nvim_buf_line_count(0) - before
+    for i = #ranges, 1, -1 do
+      local new = wrap_lines(originals[i], width)
+      if not vim.deep_equal(new, originals[i]) then
+        vim.api.nvim_buf_set_lines(0, ranges[i][1] - 1, ranges[i][2], false, new)
+      end
+      last = last + #new - #originals[i]
+    end
   elseif width == 0 then
     width = math.floor((tw_range[1] + tw_range[2]) / 2)
   end

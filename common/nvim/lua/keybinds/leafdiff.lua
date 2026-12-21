@@ -22,8 +22,19 @@ local function alnum(s)
   return (s:lower():gsub("[^%w]", ""))
 end
 
+local function unstrike(text)
+  local inner = text:match "^~~(.-)~~$"
+  if inner then
+    return inner
+  end
+  if text:match "^~~" and not text:find("~~", 3, true) then
+    return (text:gsub("^~~", ""))
+  end
+  return text
+end
+
 local function normalize(text)
-  text = text:gsub("^~~(.-)~~$", "%1")
+  text = unstrike(text)
   text = text:lower():gsub("%s+", " ")
   return vim.trim(text)
 end

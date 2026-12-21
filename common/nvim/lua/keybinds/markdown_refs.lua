@@ -22,6 +22,17 @@ local function item_of_line(line)
   return line:match "^%s*[%*%-%+]%s+(.-)%s*$" or line:match "^%s*%d+[.)]%s+(.-)%s*$"
 end
 
+local function unstrike(text)
+  local inner = text:match "^~~(.-)~~$"
+  if inner then
+    return inner
+  end
+  if text:match "^~~" and not text:find("~~", 3, true) then
+    return (text:gsub("^~~", ""))
+  end
+  return text
+end
+
 local function find_scope(buf, segments, prefix_last)
   local stack = {}
   local fenced = false
@@ -32,7 +43,7 @@ local function find_scope(buf, segments, prefix_last)
     elseif not fenced then
       local text = item_of_line(line)
       if text then
-        text = (text:gsub("^~~(.-)~~$", "%1"))
+        text = unstrike(text)
       end
       if text then
         local indent = buf_indent(buf, line)
@@ -259,7 +270,7 @@ local function build_index()
         elseif not fenced then
           local text = item_of_line(line)
           if text then
-            text = (text:gsub("^~~(.-)~~$", "%1"))
+            text = unstrike(text)
             local indent = buf_indent(buf, line)
             while #stack > 0 and stack[#stack].indent >= indent do
               table.remove(stack)
@@ -452,6 +463,77 @@ local function offer_fixes(buf, unresolved, rerun)
   end)
 end
 
+local function find_md_file(name)
+  local target = name .. ".md"
+  for _, b in ipairs(vim.api.nvim_list_bufs()) do
+    local p = vim.api.nvim_buf_get_name(b)
+    if p ~= "" and vim.fn.fnamemodify(p, ":t") == target then
+      return p
+    end
+  end
+  local dir = vim.fn.expand "%:p:h"
+  for _, base in ipairs { dir, vim.fn.getcwd() } do
+    local direct = base .. "/" .. target
+    if vim.uv.fs_stat(direct) then
+      return direct
+    end
+    local found = vim.fn.findfile(target, base .. "/**")
+    if found ~= "" then
+      return vim.fn.fnamemodify(found, ":p")
+    end
+  end
+end
+
+local function file_ref_exists(ref)
+  if #ref.segments < 2 then
+    return false
+  end
+  local path = find_md_file(ref.segments[1])
+  if not path then
+    return false
+  end
+  local marker = table.concat(ref.segments, "::", 2)
+  local lines
+  local buf = vim.fn.bufnr(path)
+  if buf ~= -1 and vim.api.nvim_buf_is_loaded(buf) then
+    lines = vim.api.nvim_buf_get_lines(buf, 0, -1, false)
+  else
+    local ok, read = pcall(vim.fn.readfile, path)
+    lines = ok and read or {}
+  end
+  for _, text in ipairs(lines) do
+    if text:find(marker, 1, true) then
+      return true
+    end
+  end
+  return false
+end
+
+local function file_ref_exists(ref)
+  if #ref.segments < 2 then
+    return false
+  end
+  local path = find_md_file(ref.segments[1])
+  if not path then
+    return false
+  end
+  local marker = table.concat(ref.segments, "::", 2)
+  local lines
+  local buf = vim.fn.bufnr(path)
+  if buf ~= -1 and vim.api.nvim_buf_is_loaded(buf) then
+    lines = vim.api.nvim_buf_get_lines(buf, 0, -1, false)
+  else
+    local ok, read = pcall(vim.fn.readfile, path)
+    lines = ok and read or {}
+  end
+  for _, text in ipairs(lines) do
+    if text:find(marker, 1, true) then
+      return true
+    end
+  end
+  return false
+end
+
 vim.api.nvim_set_hl(0, "UnresolvedRef", { undercurl = true, sp = "#a23a2b", fg = "#a23a2b" })
 local ref_ns = vim.api.nvim_create_namespace "unresolved_refs"
 
@@ -467,7 +549,7 @@ local function check_refs(first, last, with_fixes)
     elseif not fenced and lnum >= first then
       for _, ref in ipairs(parse_refs(line)) do
         total = total + 1
-        if resolve_ref(ref.segments, true, ref.candidates, true) then
+        if resolve_ref(ref.segments, true, ref.candidates, true) or file_ref_exists(ref) then
           found = found + 1
         else
           table.insert(unresolved, { lnum = lnum, ref = ref, text = line:sub(ref.s, ref.e) })
@@ -498,9 +580,6 @@ local function check_refs(first, last, with_fixes)
         qf[#qf + 1] = { bufnr = buf, lnum = u.lnum, col = u.ref.s, text = vim.trim(text) }
       end
       vim.fn.setqflist({}, " ", { title = "Unresolved references", items = qf })
-      local win = vim.api.nvim_get_current_win()
-      vim.cmd "copen"
-      vim.api.nvim_set_current_win(win)
       vim.schedule(function()
         offer_fixes(buf, unresolved, function()
           check_refs(first, last, true)
@@ -616,26 +695,6 @@ vim.keymap.set("x", "<Leader>wch", function()
   check_refs(first, last, true)
 end, { desc = "Check references and suggest fixes in selection" })
 
-local function find_md_file(name)
-  local target = name .. ".md"
-  for _, b in ipairs(vim.api.nvim_list_bufs()) do
-    local p = vim.api.nvim_buf_get_name(b)
-    if p ~= "" and vim.fn.fnamemodify(p, ":t") == target then
-      return p
-    end
-  end
-  local dir = vim.fn.expand "%:p:h"
-  for _, base in ipairs { dir, vim.fn.getcwd() } do
-    local direct = base .. "/" .. target
-    if vim.uv.fs_stat(direct) then
-      return direct
-    end
-    local found = vim.fn.findfile(target, base .. "/**")
-    if found ~= "" then
-      return vim.fn.fnamemodify(found, ":p")
-    end
-  end
-end
 
 local function jump_file_ref()
   local line = vim.api.nvim_get_current_line()
@@ -723,12 +782,10 @@ vim.api.nvim_create_autocmd("FileType", {
   end,
 })
 
--- copy list item as a construct
-vim.keymap.set("n", "yc", function()
-  local row = vim.api.nvim_win_get_cursor(0)[1]
+local function item_path(row)
   local current = list_item_text(row)
   if not current then
-    return
+    return nil
   end
   local parts = {}
   local level = vim.fn.indent(row)
@@ -746,11 +803,47 @@ vim.keymap.set("n", "yc", function()
     end
   end
   table.insert(parts, current)
-  local result = table.concat(parts, "::")
+  return table.concat(parts, "::")
+end
+
+vim.keymap.set("n", "yc", function()
+  local result = item_path(vim.api.nvim_win_get_cursor(0)[1])
+  if not result then
+    return
+  end
   vim.fn.setreg('"', result)
   vim.fn.setreg("+", result)
   vim.notify(result)
 end, { desc = "Copy list item path" })
+
+vim.keymap.set("x", "<Leader>yc", function()
+  local first = vim.fn.line "v"
+  local last = vim.fn.line "."
+  if first > last then
+    first, last = last, first
+  end
+  vim.cmd "normal! \27"
+  local rows = {}
+  for lnum = first, last do
+    if list_item_text(lnum) then
+      rows[#rows + 1] = lnum
+    end
+  end
+  local lines = {}
+  for i, lnum in ipairs(rows) do
+    local nxt = rows[i + 1]
+    if not (nxt and vim.fn.indent(nxt) > vim.fn.indent(lnum)) then
+      lines[#lines + 1] = "* " .. item_path(lnum)
+    end
+  end
+  if #lines == 0 then
+    return
+  end
+  local result = table.concat(lines, "\n")
+  vim.fn.setreg('"', result, "l")
+  vim.fn.setreg("+", result, "l")
+  vim.notify(("Copied %d references"):format(#lines))
+end, { desc = "Copy list item paths for selection" })
 
 
 
@@ -802,7 +895,7 @@ local function find_references()
   if not text then
     return nil
   end
-  text = (text:gsub("^~~(.-)~~$", "%1"))
+  text = unstrike(text)
   local target_buf = vim.api.nvim_get_current_buf()
   local items = {}
   for _, buf in ipairs(md_buffers()) do
