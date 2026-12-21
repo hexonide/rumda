@@ -9,6 +9,6 @@ require "nvchad.options"
 vim.opt.timeoutlen = 1000
 vim.opt.number = true -- Show absolute line number on current line
 vim.opt.relativenumber = false -- show relative nums for other lines
-vim.opt.scrolloff = 4
+vim.opt.scrolloff = 12
 
 require "highlights.scope_root"
