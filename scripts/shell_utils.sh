@@ -46,6 +46,7 @@ alias borderson='hyprctl plugin load /home/$USER/d-velopment/copy-dir/bordersplu
 alias bordersoff='hyprctl plugin unload /home/$USER/d-velopment/copy-dir/bordersplusplus/borders-plus-plus/libandalus.so'
 alias htbdl='~/d-velopment/scripts/htbdl.sh'
 alias qsutil='~/d-velopment/scripts/qs_tool.py'
+alias vidshrink='~/d-velopment/scripts/vidshrink.sh'
 alias dsc-usage='python3 ~/d-velopment/scripts/dsc_usage.py --report'
 alias autocomm='~/d-velopment/scripts/autocommit.sh'
 alias reminders='python ~/.local/share/reminders/reminders.py'
