@@ -3,6 +3,7 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
 import qs.theme
+import qs.shared.bar.barModules.helpers
 
 Rectangle {
   id: root
